@@ -23,6 +23,13 @@ const P: Record<string, string> = {
   flag: 'M6 21V4M6 5h11l-2 4 2 4H6',
   plus: 'M12 5v14M5 12h14',
   eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 15a3 3 0 100-6 3 3 0 000 6z',
+  zoomin: 'M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-4.5-4.5M11 8v6M8 11h6',
+  zoomout: 'M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-4.5-4.5M8 11h6',
+  fitwidth: 'M3 5v14M21 5v14M7 12h10M7 12l3-3M7 12l3 3M17 12l-3-3M17 12l-3 3',
+  fitpage: 'M4 4h16v16H4zM9 9h6v6H9z',
+  expand: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+  compress: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5',
+  textsize: 'M3 19l5-14 5 14M5 14h6M15 19l3.5-9 3.5 9M16.5 16h4',
   lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3',
 }
 

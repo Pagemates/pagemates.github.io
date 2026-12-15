@@ -53,4 +53,6 @@ export interface ReaderProps {
   target: Target | null
   onPage: (p: PageInfo, byUser: boolean) => void
   onSelect: (loc: Location | null) => void
+  /** a deliberate tap on the page itself (touch only): the app uses it to show or hide the controls */
+  onTap?: () => void
 }

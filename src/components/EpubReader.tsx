@@ -3,16 +3,21 @@ import ePub from 'epubjs'
 import type { Book, Rendition } from 'epubjs'
 import type { Location, ReaderProps } from '../types'
 import { EPUB_COLORS } from '../theme'
+import Icon from './Icon'
 
-export default function EpubReader({ data, theme, marks, colorOf, target, onPage, onSelect }: ReaderProps) {
+const SIZES = [80, 90, 100, 110, 125, 140, 160, 185, 210] // text size, percent
+const readSize = () => { const n = Number(localStorage.getItem('pagemates.epubSize')); return SIZES.includes(n) ? n : 100 }
+
+export default function EpubReader({ data, theme, marks, colorOf, target, onPage, onSelect, onTap }: ReaderProps) {
   const host = useRef<HTMLDivElement>(null)
   const rend = useRef<Rendition | null>(null)
   const book = useRef<Book | null>(null)
   const byUser = useRef(true)
   const toc = useRef<Array<{ href: string; label: string }>>([])
   const drawn = useRef(new Map<string, string>()) // mark id -> cfiRange
-  const cb = useRef({ onPage, onSelect })
-  cb.current = { onPage, onSelect }
+  const cb = useRef({ onPage, onSelect, onTap })
+  cb.current = { onPage, onSelect, onTap }
+  const [size, setSize] = useState(readSize) // text size is personal: it stays on this device
   const [err, setErr] = useState('')
   const [where, setWhere] = useState('')
   const themeRef = useRef(theme)
@@ -26,6 +31,7 @@ export default function EpubReader({ data, theme, marks, colorOf, target, onPage
     rend.current = r
     const applyColors = () => { const c = EPUB_COLORS[themeRef.current]; r.themes.override('color', c.fg); r.themes.override('background', c.bg) }
     applyColors()
+    r.themes.fontSize(`${readSize()}%`)
     r.hooks.content.register(applyColors) // pages loaded later (next chapter) get the colors too
     r.display().catch((e: Error) => !dead && setErr(e.message))
 
@@ -39,6 +45,15 @@ export default function EpubReader({ data, theme, marks, colorOf, target, onPage
       setWhere(loc.label)
       cb.current.onPage({ loc, text }, byUser.current)
       byUser.current = true
+    })
+    // Touch: tap the outer edges to turn the page, the middle to show or hide the controls.
+    r.on('click', (e: MouseEvent) => {
+      if (!window.matchMedia('(pointer: coarse)').matches) return
+      const w = e.view?.innerWidth || 1
+      if (e.view?.getSelection()?.toString()) return
+      if ((e.target as HTMLElement | null)?.closest?.('a')) return
+      const f = e.clientX / w
+      if (f < 0.2) void r.prev(); else if (f > 0.8) void r.next(); else cb.current.onTap?.()
     })
     r.on('selected', (cfiRange: string, contents: { window: Window }) => {
       const q = contents.window.getSelection()?.toString().trim()
@@ -83,6 +98,9 @@ export default function EpubReader({ data, theme, marks, colorOf, target, onPage
     rend.current?.themes.override('background', c.bg)
   }, [theme])
 
+  const resize = (n: number) => { setSize(n); localStorage.setItem('pagemates.epubSize', String(n)); rend.current?.themes.fontSize(`${n}%`) }
+  const step = (d: number) => resize(SIZES[Math.min(SIZES.length - 1, Math.max(0, SIZES.indexOf(size) + d))])
+
   // Draw highlights via epub.js annotations.
   useEffect(() => {
     const r = rend.current
@@ -101,9 +119,16 @@ export default function EpubReader({ data, theme, marks, colorOf, target, onPage
     <div className="reader">
       <div className="reader-scroll epub-host" ref={host} />
       <div className="pager">
-        <button onClick={() => { rend.current?.prev() }} aria-label="Previous page">‹</button>
-        <span className="where">{where || 'Swipe or use the arrows'}</span>
-        <button onClick={() => { rend.current?.next() }} aria-label="Next page">›</button>
+        <div className="pager-group">
+          <button onClick={() => { rend.current?.prev() }} aria-label="Previous page">‹</button>
+          <span className="where">{where || 'Use the arrows or tap the page edges'}</span>
+          <button onClick={() => { rend.current?.next() }} aria-label="Next page">›</button>
+        </div>
+        <div className="pager-group zoom" role="group" aria-label="Text size">
+          <button className="icon-btn" onClick={() => step(-1)} disabled={size <= SIZES[0]} aria-label="Smaller text" title="Smaller text"><Icon name="textsize" size={16} /></button>
+          <button className="zoom-level" onClick={() => resize(100)} aria-label={`Text size ${size} percent. Reset`} title="Reset text size">{size}%</button>
+          <button className="icon-btn" onClick={() => step(1)} disabled={size >= SIZES[SIZES.length - 1]} aria-label="Larger text" title="Larger text"><Icon name="textsize" size={24} /></button>
+        </div>
       </div>
     </div>
   )

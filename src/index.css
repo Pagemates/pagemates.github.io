@@ -198,7 +198,10 @@ code { background: var(--line-2); padding: 1px 6px; border-radius: var(--r-sm); 
 
 /* Reader: the document sits on a desk, and everything else steps back */
 .reader { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.reader-scroll { flex: 1; min-height: 0; overflow: auto; padding: 18px 12px; display: flex; justify-content: center; align-items: flex-start; -webkit-overflow-scrolling: touch; }
+.reader-scroll { flex: 1; min-height: 0; overflow: auto; padding: 18px 12px; display: flex; align-items: flex-start; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+/* pan natively, but pinch is ours (zoom the page, not the whole app) */
+.pdf-scroll { touch-action: pan-x pan-y; }
+.pdf-page { flex: none; transition: none; will-change: transform; }
 .epub-host { padding: 0; background: var(--page-bg); display: block; }
 .pdf-page { position: relative; background: var(--page-bg); box-shadow: var(--shadow); margin: 0 auto; }
 .pdf-page canvas { display: block; }
@@ -309,6 +312,49 @@ blockquote.sel { display: block; padding: 8px 12px; border-left: 3px solid var(-
 }
 @media (min-width: 1400px) { .main { grid-template-columns: minmax(0, 1fr) 440px; } .main.panel-collapsed .side { width: 440px; } }
 @media (max-width: 520px) { .home { padding-inline: 16px; } .two, .themes { grid-template-columns: 1fr 1fr; } .quick { grid-template-columns: 1fr; } }
+
+
+/* ───────── Reading mode: the document gets the whole screen ───────── */
+.session.immersive { grid-template-rows: 1fr; }
+.session.immersive .bar, .session.immersive .rail, .session.immersive .readers, .session.immersive .pager, .session.immersive .mobile-tabs { display: none; }
+.session.immersive .main { grid-template-columns: minmax(0, 1fr); }
+.session.immersive .side { visibility: hidden; pointer-events: none; }
+.immersive-exit { position: absolute; top: 10px; right: 10px; z-index: 6; min-width: 38px; min-height: 38px; padding: 0; border-radius: 50%; background: var(--paper); border-color: var(--line); color: var(--ink-2); opacity: .55; box-shadow: var(--shadow); }
+.immersive-exit:hover, .immersive-exit:focus-visible { opacity: 1; }
+.hud { position: absolute; left: 12px; bottom: 10px; z-index: 6; padding: 3px 10px; border-radius: 99px; background: color-mix(in srgb, var(--paper) 88%, transparent); border: 1px solid var(--line); color: var(--ink-2); font: 600 12.5px var(--sans); pointer-events: none; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hint-toast { position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%); z-index: 7; background: var(--ink); color: var(--paper); padding: 9px 16px; border-radius: var(--r); font-size: 14px; max-width: min(90%, 420px); text-align: center; box-shadow: var(--shadow); animation: rise .2s var(--ease); }
+.session.immersive .reader-scroll { padding: 6px; }
+
+/* Tablets and small laptops: the panel slides over the page instead of squeezing it */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .main, .main.panel-collapsed { grid-template-columns: minmax(0, 1fr); }
+  .side, .main.panel-collapsed .side { position: absolute; right: 0; top: 0; bottom: 0; width: min(392px, 92%); z-index: 20; box-shadow: -10px 0 30px #120e1b33; transform: translateX(0); transition: transform .24s var(--ease), visibility 0s; visibility: visible; pointer-events: auto; }
+  .main.panel-collapsed .side { transform: translateX(104%); visibility: hidden; pointer-events: none; transition: transform .24s var(--ease), visibility 0s .24s; }
+}
+/* Phones: win back every pixel for the page */
+@media (max-width: 899px) {
+  .bar { padding: 4px 8px; row-gap: 4px; }
+  .bar .title b { font-size: 15px; }
+  .bar .title small { font-size: 12px; gap: 10px; }
+  .mode button { min-height: 28px; font-size: 13.5px; }
+  .rail { padding: 6px 16px 2px; }
+  .rail-track { height: 30px; }
+  .pin { top: 2px; } .pin-dot { width: 22px; height: 22px; font-size: 11px; }
+  .rail-track::before { top: 14px; }
+  .reader-scroll { padding: 6px; }
+  .pager { gap: 8px; padding: 4px 6px; }
+  .pager button { min-width: 36px; min-height: 38px; }
+  .zoom-level { min-width: 48px; }
+}
+/* Phone held sideways: there is almost no height, so the page gets it all except one slim bar each side */
+@media (max-height: 500px) and (orientation: landscape) {
+  .rail, .readers { display: none; }
+  .bar { flex-wrap: nowrap; padding: 2px 8px; } .bar .title small { display: none; }
+  .mode { order: 0; width: auto; } .mode button { flex: none; padding: 2px 10px; min-height: 30px; }
+  .mobile-tabs button { min-height: 40px; flex-direction: row; gap: 6px; } .mobile-tabs button span { display: none; }
+  .pager { padding: 2px 6px; } .pager button { min-height: 34px; }
+  .reader-scroll { padding: 4px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }

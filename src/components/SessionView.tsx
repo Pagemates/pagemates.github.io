@@ -40,6 +40,25 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
   const setPanel = useCallback((v: boolean) => { localStorage.setItem('pagemates.panel', v ? '1' : '0'); setPanelOpen(v); if (v) setUnseen(0) }, [])
   const nonce = useRef(0)
   const [copied, setCopied] = useState(false)
+  // Reading mode: controls step aside so the document gets the whole screen. Tap the page (touch) or press F.
+  const [immersive, setImmersive] = useState(() => localStorage.getItem('pagemates.immersive') === '1') // remembered per device
+  const [hint, setHint] = useState(false)
+  const toggleImmersive = useCallback(() => {
+    setImmersive((v) => {
+      localStorage.setItem('pagemates.immersive', v ? '0' : '1')
+      if (!v && !localStorage.getItem('pagemates.hinted')) { localStorage.setItem('pagemates.hinted', '1'); setHint(true); window.setTimeout(() => setHint(false), 4500) }
+      return !v
+    })
+  }, [])
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.key === 'f' || e.key === 'F') toggleImmersive()
+      else if (e.key === 'Escape') { localStorage.setItem('pagemates.immersive', '0'); setImmersive(false) }
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [toggleImmersive])
 
   useEffect(() => {
     if (live.status === 'open' && !data) live.getDoc().then(setData, (e) => setDocErr(e.message))
@@ -82,7 +101,7 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
 
   const add: React.ComponentProps<typeof MarksPanel>['onAdd'] = (m) => live.send({ t: 'mark.add', mark: m })
   const readerProps = data && session && {
-    data, theme, marks, colorOf, target, onPage, onSelect: setSelection,
+    data, theme, marks, colorOf, target, onPage, onSelect: setSelection, onTap: toggleImmersive,
   }
   const pick = (t: Tab) => { if (open && tab === t) setOpen(false); else { setTab(t); setOpen(true) } }
 
@@ -103,7 +122,7 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
   )
 
   return (
-    <div className="session">
+    <div className={`session${immersive ? ' immersive' : ''}`}>
       <header className="bar">
         <button className="icon-btn" onClick={onLeave} aria-label="Leave session" title="Leave session"><Icon name="back" /></button>
         <div className="title">
@@ -127,6 +146,7 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
         </div>
         <span className="bar-actions">
           {inCall && <span className="pill live"><i className="live-dot" />In call</span>}
+          <button className="icon-btn" onClick={toggleImmersive} aria-pressed={immersive} aria-label="Reading mode" title="Reading mode: hide the controls (F)"><Icon name="expand" /></button>
           <button className="icon-btn panel-toggle" onClick={() => setPanel(!panelOpen)} aria-pressed={panelOpen} aria-label={panelOpen ? 'Hide side panel' : 'Show side panel'} title={panelOpen ? 'Hide side panel' : 'Show side panel'}>
             <Icon name="panel" />{unseen > 0 && <span className="badge" aria-label={`${unseen} new`}>{unseen}</span>}
           </button>
@@ -138,6 +158,13 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
 
       <div className={`main ${panelOpen ? '' : 'panel-collapsed'}`}>
         <section className="stage">
+          {immersive && (
+            <>
+              <button className="immersive-exit" onClick={toggleImmersive} aria-label="Show controls" title="Show controls (F)"><Icon name="compress" size={18} /></button>
+              <div className="hud" aria-hidden="true">{current?.loc.label}</div>
+            </>
+          )}
+          {hint && <div className="hint-toast" role="status">Controls hidden. Tap the page, or press F, to bring them back.</div>}
           {session.docType === 'pdf'
             ? <ReadingRail participants={participants} online={online} positions={positions} presenterId={session.presenterId} me={me} total={total} onJump={jump} />
             : (
@@ -164,7 +191,7 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
             <div className="selbar">
               <span>“{selection.quote.slice(0, 60)}”</span>
               <button onClick={() => { add({ type: 'highlight', location: selection, text: '' }); setSelection(null) }}><Icon name="highlight" size={18} />Highlight</button>
-              <button onClick={() => { setTab('marks'); setOpen(true); setPanel(true) }}><Icon name="remark" size={18} />Remark</button>
+              <button onClick={() => { localStorage.setItem('pagemates.immersive', '0'); setImmersive(false); setTab('marks'); setOpen(true); setPanel(true) }}><Icon name="remark" size={18} />Remark</button>
             </div>
           )}
         </section>
