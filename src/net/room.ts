@@ -6,7 +6,7 @@ import { addParticipant, type HostSession } from '../core/store'
 import { handle, presence, snapshot, toOne, type Msg, type Out } from '../core/hub'
 import { removeSession, saveSession } from './db'
 
-const APP_ID = 'besideyou.app'
+const APP_ID = 'pagemates.app'
 const HELLO_RETRY_MS = 3000
 
 export interface Conn {

@@ -32,9 +32,9 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
   const [open, setOpen] = useState(false) // mobile sheet
   const [inCall, setInCall] = useState(false)
   // Desktop/tablet side panel: collapsed by default so the reader gets the full width; remembered per user.
-  const [panelOpen, setPanelOpen] = useState(() => localStorage.getItem('besideyou.panel') === '1')
+  const [panelOpen, setPanelOpen] = useState(() => localStorage.getItem('pagemates.panel') === '1')
   const [unseen, setUnseen] = useState(0)
-  const setPanel = useCallback((v: boolean) => { localStorage.setItem('besideyou.panel', v ? '1' : '0'); setPanelOpen(v); if (v) setUnseen(0) }, [])
+  const setPanel = useCallback((v: boolean) => { localStorage.setItem('pagemates.panel', v ? '1' : '0'); setPanelOpen(v); if (v) setUnseen(0) }, [])
   const nonce = useRef(0)
 
   useEffect(() => {
@@ -85,7 +85,7 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
   if (!session) return (
     <div className="empty">
       <p>{live.note || 'Connecting…'}</p>
-      <p className="hint">BesideYou connects directly to the host's browser. The host must have this session open.</p>
+      <p className="hint">Pagemates connects directly to the host's browser. The host must have this session open.</p>
       <button onClick={onLeave}>Back</button>
     </div>
   )
@@ -170,7 +170,7 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
               ? <div className="panel-body"><p>Talk while you read. Opens a shared call room for this session (needs network, camera and mic).</p><button className="primary" onClick={() => setInCall(true)}>Join call</button></div>
               : <>
                   <iframe title="Call" className="call" allow="camera; microphone; display-capture; autoplay; fullscreen"
-                    src={`https://${getCallHost()}/besideyou-${code}#userInfo.displayName="${encodeURIComponent(getName() || 'Guest')}"&config.prejoinConfig.enabled=false`} />
+                    src={`https://${getCallHost()}/pagemates-${code}#userInfo.displayName="${encodeURIComponent(getName() || 'Guest')}"&config.prejoinConfig.enabled=false`} />
                   <div className="panel-body"><button onClick={() => setInCall(false)}>Leave call</button></div>
                 </>}
           </div>

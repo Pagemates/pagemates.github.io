@@ -24,7 +24,7 @@ export default function Home({ onEnter, onSettings }: { onEnter: (code: string) 
 
   return (
     <main className="home">
-      <header><h1>BesideYou</h1><span><button className="theme-toggle" onClick={cycle} aria-label={`Theme: ${THEME_LABEL[pref]}. Tap to change`} title={`Theme: ${THEME_LABEL[pref]}`}>{THEME_ICON[pref]}</button> <button className="link" onClick={onSettings}>⚙ Settings</button></span></header>
+      <header><h1>Pagemates</h1><span><button className="theme-toggle" onClick={cycle} aria-label={`Theme: ${THEME_LABEL[pref]}. Tap to change`} title={`Theme: ${THEME_LABEL[pref]}`}>{THEME_ICON[pref]}</button> <button className="link" onClick={onSettings}>⚙ Settings</button></span></header>
       <p className="lead">Read a document together. Mark it up, discuss it, talk it over. No server: the host's browser is the room.</p>
       <label>Your name<input value={name} onChange={(e) => setN(e.target.value)} placeholder="e.g. Ravi" /></label>
       <section className="card">
