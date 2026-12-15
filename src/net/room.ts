@@ -5,6 +5,7 @@ import { joinRoom } from 'trystero'
 import { addParticipant, type HostSession } from '../core/store'
 import { handle, presence, snapshot, toOne, type Msg, type Out } from '../core/hub'
 import { removeSession, saveSession } from './db'
+import { turnServers } from './ice'
 
 const APP_ID = 'pagemates.app'
 const HELLO_RETRY_MS = 3000
@@ -24,7 +25,7 @@ export interface ConnEvents {
 type Wire = { pid: string; name?: string; msg: Msg }
 
 export function connectHost(s: HostSession, doc: ArrayBuffer, me: string, ev: ConnEvents): Conn {
-  const room = joinRoom({ appId: APP_ID }, `pm-${s.code}`)
+  const room = joinRoom({ appId: APP_ID, turnConfig: turnServers() }, `pm-${s.code}`)
   const up = room.makeAction<Wire>('up') // guest -> host
   const down = room.makeAction<Msg>('down') // host -> guest
   const docOut = room.makeAction<ArrayBuffer>('doc')
@@ -82,7 +83,7 @@ export function connectHost(s: HostSession, doc: ArrayBuffer, me: string, ev: Co
 }
 
 export function connectGuest(code: string, me: string, name: string, ev: ConnEvents): Conn {
-  const room = joinRoom({ appId: APP_ID }, `pm-${code}`)
+  const room = joinRoom({ appId: APP_ID, turnConfig: turnServers() }, `pm-${code}`)
   const up = room.makeAction<Wire>('up')
   const down = room.makeAction<Msg>('down')
   const docIn = room.makeAction<ArrayBuffer>('doc')

@@ -29,9 +29,15 @@ npm run build    # static site in dist/
 ## Deploy
 Push to `main`. In the repo, **Settings > Pages > Source: GitHub Actions**. The workflow in `.github/workflows/pages.yml` tests, builds and publishes.
 
+## TURN relay
+Direct links fail on strict NATs, so configure a TURN server that relays the (already end-to-end encrypted) traffic. Providers with a free tier: Metered, Cloudflare Realtime TURN, or self-host [coturn](https://github.com/coturn/coturn).
+- **Per user:** Settings > Connection relay (TURN). Stored on that device only.
+- **Site-wide:** set repo variable `TURN_URLS` and secrets `TURN_USERNAME`, `TURN_CREDENTIAL`; the Pages build embeds them as `VITE_TURN_*`. They end up in the public JavaScript, so use a key with a usage cap you can rotate, never a paid account's master key.
+Both sides do not need it, but it helps most when every participant has it, so prefer the site-wide setting.
+
 ## Known limits
 - The host must keep the session open for others to join or sync; there is no always-on copy.
-- Peers find each other through public relays (no data passes through them after connecting). Some strict networks need a TURN relay; Trystero's defaults use public STUN only, so a few pairs may fail to connect.
+- Peers find each other through public relays (no data passes through them after connecting). Strict networks need a TURN relay; see **TURN relay** below. Without one, a few pairs may fail to connect.
 - Anyone who knows the code can join, and a guest who knows it could pose as the host to other guests. Share codes only with people you trust.
 - Ollama must be started with `OLLAMA_ORIGINS="*"` so the page may call it. Pages is HTTPS; browsers allow `http://localhost` from it, but Safari may block it.
 - Call uses a Jitsi host (Settings > Call server). Public meet.jit.si may ask for a login; use your own host.

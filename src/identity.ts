@@ -21,3 +21,9 @@ export function setEndpoint(e: ModelEndpoint) {
 /** Jitsi-compatible host used for the Call. Public meet.jit.si now requires a login to open rooms, so this is configurable. */
 export const getCallHost = () => get('callHost') || 'meet.jit.si'
 export const setCallHost = (h: string) => set('callHost', h.trim().replace(/^https?:\/\//, '').replace(/\/+$/, ''))
+
+/** Optional TURN relay (see net/ice.ts). Applies the next time a session is opened. */
+export const getTurn = () => ({ urls: get('turnUrls') ?? '', username: get('turnUser') ?? '', credential: get('turnCred') ?? '' })
+export function setTurn(t: { urls: string; username: string; credential: string }) {
+  set('turnUrls', t.urls.trim()); set('turnUser', t.username.trim()); set('turnCred', t.credential.trim())
+}

@@ -1,19 +1,20 @@
 import { useEffect, useState } from 'react'
 import { ollamaModels } from '../assistant'
 import { THEME_ICON, THEME_LABEL, THEME_ORDER, setThemePref, useTheme } from '../theme'
-import { getCallHost, getEndpoint, getName, setCallHost, setEndpoint, setName } from '../identity'
+import { getCallHost, getEndpoint, getName, getTurn, setCallHost, setEndpoint, setName, setTurn } from '../identity'
 
 export default function SettingsDialog({ onClose }: { onClose: () => void }) {
   const [name, setN] = useState(getName())
   const [ep, setEp] = useState(getEndpoint())
   const { pref } = useTheme()
   const [call, setCall] = useState(getCallHost())
+  const [turn, setT] = useState(getTurn())
   const [models, setModels] = useState<string[] | null>(null)
   useEffect(() => {
     if (ep.provider !== 'ollama') return
     ollamaModels(ep.baseUrl).then(setModels)
   }, [ep.provider, ep.baseUrl])
-  const save = () => { setName(name); setCallHost(call); setEndpoint(ep); onClose() }
+  const save = () => { setName(name); setCallHost(call); setTurn(turn); setEndpoint(ep); onClose() }
   return (
     <div className="modal" role="dialog" aria-modal="true" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="card">
@@ -30,6 +31,11 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
         <label>Call server <small>(Jitsi host. Public meet.jit.si may ask for a login; use your own host if so)</small>
           <input value={call} onChange={(e) => setCall(e.target.value)} placeholder="meet.jit.si" />
         </label>
+        <h3>Connection relay (TURN)</h3>
+        <p className="hint">Only needed if friends cannot connect on strict networks (office Wi-Fi, some mobile data). Takes effect the next time you open a session. Credentials stay on this device.</p>
+        <label>TURN URLs <small>(comma separated)</small><input value={turn.urls} onChange={(e) => setT({ ...turn, urls: e.target.value })} placeholder="turn:turn.example.com:3478, turns:turn.example.com:443?transport=tcp" inputMode="url" /></label>
+        <label>Username<input value={turn.username} onChange={(e) => setT({ ...turn, username: e.target.value })} autoComplete="off" /></label>
+        <label>Credential<input type="password" value={turn.credential} onChange={(e) => setT({ ...turn, credential: e.target.value })} autoComplete="off" /></label>
         <h3>Assistant model</h3>
         <div className="seg" role="group" aria-label="Model provider">
           <button className={ep.provider === 'anthropic' ? 'on' : ''} onClick={() => setEp({ ...ep, provider: 'anthropic', baseUrl: '', model: '' })}>Anthropic</button>
