@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { askAssistant, type AssistantTask } from '../assistant'
 import { getEndpoint } from '../identity'
 import type { Location, PageInfo } from '../types'
+import Icon from './Icon'
 
 interface Props {
   current: PageInfo | null
@@ -29,29 +30,30 @@ export default function AssistantPanel({ current, onPost, onOpenSettings }: Prop
 
   if (!ready) return (
     <div className="panel-body">
-      <p>{ep.provider === 'ollama' ? 'Choose an Ollama model to use the Assistant.' : 'The Assistant needs your own model key. It stays on this device.'}</p>
-      <button className="primary" onClick={onOpenSettings}>Open settings</button>
+      <h3>Set up the Assistant</h3>
+      <p className="hint">{ep.provider === 'ollama' ? 'Choose a local Ollama model in Settings.' : 'Add your own Anthropic key in Settings. It stays on this device and is sent only to the model you choose.'}</p>
+      <button className="primary" onClick={onOpenSettings}><Icon name="settings" size={18} />Open settings</button>
     </div>
   )
   return (
     <div className="panel-body">
-      <p className="hint">Reads only: <b>{current?.loc.label ?? 'nothing yet'}</b> (the page you are on). Model: <b>{ep.provider === 'ollama' ? `Ollama ${ep.model}` : ep.model || 'claude-sonnet-5-5'}</b></p>
+      <p className="hint">The Assistant reads only the page you are on: <b>{current?.loc.label ?? 'none yet'}</b>. Model: <b>{ep.provider === 'ollama' ? `Ollama ${ep.model}` : ep.model || 'claude-sonnet-5-5'}</b>.</p>
       <div className="quick">
         <button disabled={busy || !current} onClick={() => run('summarize')}>Summarize page</button>
         <button disabled={busy || !current} onClick={() => run('explain')}>Explain with analogy</button>
         <button disabled={busy || !current} onClick={() => run('plain')}>Plain English + titles</button>
       </div>
       <textarea value={question} onChange={(e) => setQuestion(e.target.value)} rows={3}
-        placeholder="Type a question, or what you think this page means…" />
+        placeholder="Ask a question, or say in your own words what this page means" aria-label="Your question or understanding" />
       <div className="row">
         <button disabled={busy || !question.trim() || !current} onClick={() => run('check')}>Check my understanding</button>
         <button disabled={busy || !question.trim() || !current} onClick={() => run('ask')}>Ask</button>
       </div>
-      {busy && <p className="hint">Thinking… {ep.provider === 'ollama' ? 'local models can take a minute or two.' : ''}</p>}
+      {busy && <p className="hint" role="status"><span className="spinner sm" aria-hidden="true" />Reading the page… {ep.provider === 'ollama' ? 'Local models can take a minute or two.' : ''}</p>}
       {err && <p className="error">{err}</p>}
       {draft && (
         <div className="draft">
-          <div className="tag">Draft: not posted yet</div>
+          <div className="tag">Draft, not shared yet</div>
           <textarea value={draft.text} onChange={(e) => setDraft({ ...draft, text: e.target.value })} rows={9} />
           <div className="row">
             <button className="primary" onClick={() => { onPost('summary', draft.text, draft.loc); setDraft(null) }}>Post as Summary</button>

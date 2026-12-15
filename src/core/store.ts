@@ -1,7 +1,8 @@
 // Session state owned by the host browser. Plain data, no I/O.
 import type { Mark, Participant, PositionMeta, SessionInfo } from '../types'
 
-const COLORS = ['#e4572e', '#17bebb', '#ffc914', '#76b041', '#a45ee5', '#f28ab2', '#2e86ab', '#ff8c42']
+// Each reader's pencil colour: distinct from each other and from the wine accent, readable on paper and on night.
+const COLORS = ['#2f6fde', '#0e9c8f', '#d99a00', '#5e9e2e', '#7c4ddb', '#e26b9c', '#2e8fb8', '#e8742a']
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
 export interface HostSession extends SessionInfo {

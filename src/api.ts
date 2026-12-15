@@ -29,6 +29,9 @@ export const loadHosted = async (code: string) => {
   return x && x.state.creatorId === pid() ? x : undefined
 }
 
+/** Short place name for buttons: "Page 4" for PDFs, the chapter label for EPUBs. */
+export const shortLoc = (l: Location) => (l.kind === 'pdf' && l.page ? `Page ${l.page}` : l.chapter || l.label || 'this place')
+
 export const sameLoc = (a: Location | null | undefined, b: Location | null | undefined) =>
   !!a && !!b && a.kind === b.kind && (a.kind === 'pdf' ? a.page === b.page : a.cfi === b.cfi)
 

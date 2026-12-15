@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
+import { shortLoc } from '../api'
 import type { Location, Mark, Participant } from '../types'
+import Icon from './Icon'
 
 interface Props {
   marks: Mark[]
@@ -9,7 +11,7 @@ interface Props {
   onDiscussed: (id: string, value: boolean) => void
 }
 
-const ICON: Record<Mark['type'], string> = { bookmark: '🔖', highlight: '🖍', remark: '💬', summary: '📝' }
+const ICON: Record<Mark['type'], string> = { bookmark: 'bookmark', highlight: 'highlight', remark: 'remark', summary: 'summary' }
 
 /** Document order: PDF by page, EPUB by spine position in the CFI, then by time. */
 function order(m: Mark): [number, number] {
@@ -41,14 +43,14 @@ export default function ReviewPanel({ marks, people, myId, onJump, onDiscussed }
   const who_ = (m: Mark) => (m.authorKind === 'assistant' ? 'Assistant' : people.get(m.authorId)?.label ?? 'Someone')
 
   const copy = async () => {
-    const lines = shown.map((m) => `${isDone(m) ? '[x]' : '[ ]'} ${m.location.label} · ${who_(m)} · ${m.type}${m.location.quote ? ` “${m.location.quote}”` : ''}${m.text ? `: ${m.text}` : ''}`)
+    const lines = shown.map((m) => `${isDone(m) ? '[x]' : '[ ]'} ${m.location.label} - ${who_(m)}, ${m.type}${m.location.quote ? ` “${m.location.quote}”` : ''}${m.text ? `: ${m.text}` : ''}`)
     try { await navigator.clipboard.writeText(lines.join('\n')); setCopied(true); setTimeout(() => setCopied(false), 1500) } catch { /* clipboard blocked */ }
   }
 
   let lastGroup = ''
   return (
     <div className="panel-body">
-      <p className="hint"><b>{todo}</b> to discuss, {items.length - todo} discussed. Everyone sees the same list.</p>
+      <p className="hint"><b>{todo}</b> to discuss, {items.length - todo} done. Everyone sees the same list, so tick items off as you talk.</p>
       <div className="chips">
         {([['todo', `To discuss (${todo})`], ['done', 'Discussed'], ['all', 'All']] as const).map(([k, l]) => (
           <button key={k} className={show === k ? 'chip on' : 'chip'} onClick={() => setShow(k)}>{l}</button>
@@ -56,7 +58,7 @@ export default function ReviewPanel({ marks, people, myId, onJump, onDiscussed }
         <button className={who === 'mine' ? 'chip on' : 'chip'} onClick={() => setWho(who === 'mine' ? 'everyone' : 'mine')}>Mine only</button>
       </div>
       <ul className="marks">
-        {shown.length === 0 && <li className="empty-small">{show === 'todo' ? 'Nothing left to discuss.' : 'No marks here.'}</li>}
+        {shown.length === 0 && <li className="empty-small">{show === 'todo' ? 'Nothing left to discuss. New shared marks will appear here.' : 'No marks here yet.'}</li>}
         {shown.map((m) => {
           const group = m.location.kind === 'pdf' ? `Page ${m.location.page}` : m.location.chapter ?? m.location.label
           const head = group !== lastGroup ? <li key={`g-${m.id}`} className="group">{group}</li> : null
@@ -65,11 +67,11 @@ export default function ReviewPanel({ marks, people, myId, onJump, onDiscussed }
           return [head, (
             <li key={m.id} className={`mark ${isDone(m) ? 'done' : ''}`} style={{ borderLeftColor: color }}>
               <div className="mark-head">
-                <span>{ICON[m.type]} <b>{who_(m)}</b></span>
-                <button className="link" onClick={() => onJump(m.location)}>Go to</button>
+                <span className="mark-who"><span className="mark-ic" style={{ color }}><Icon name={ICON[m.type]} size={16} /></span><b>{who_(m)}</b></span>
+                <button className="link" onClick={() => onJump(m.location)}>Go to {shortLoc(m.location)}</button>
               </div>
-              {m.location.quote && <blockquote>“{m.location.quote}”</blockquote>}
-              {m.text && <p>{m.text}</p>}
+              {m.location.quote && <blockquote style={{ ['--c' as string]: color }}>{m.location.quote}</blockquote>}
+              {m.text && <p className="words">{m.text}</p>}
               <div className="mark-actions">
                 <label className="check"><input type="checkbox" checked={isDone(m)} onChange={(e) => { setOptimistic((o) => ({ ...o, [m.id]: e.target.checked })); onDiscussed(m.id, e.target.checked) }} /> Discussed</label>
                 {replies(m.id) > 0 && <span className="hint">{replies(m.id)} repl{replies(m.id) === 1 ? 'y' : 'ies'}</span>}
@@ -78,7 +80,7 @@ export default function ReviewPanel({ marks, people, myId, onJump, onDiscussed }
           )]
         })}
       </ul>
-      <button onClick={copy} disabled={!shown.length}>{copied ? 'Copied ✓' : 'Copy this list as text'}</button>
+      <button onClick={copy} disabled={!shown.length}><Icon name={copied ? 'check' : 'copy'} size={18} />{copied ? 'Copied' : 'Copy this list as text'}</button>
     </div>
   )
 }

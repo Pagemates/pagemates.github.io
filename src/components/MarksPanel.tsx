@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { sameSpot } from '../api'
+import { sameSpot, shortLoc } from '../api'
 import type { Location, Mark, PageInfo, Participant } from '../types'
+import Icon from './Icon'
 
 interface Props {
   marks: Mark[]
@@ -16,7 +17,8 @@ interface Props {
   onJump: (l: Location) => void
 }
 
-const ICON: Record<Mark['type'], string> = { bookmark: '🔖', highlight: '🖍', remark: '💬', summary: '📝' }
+const ICON: Record<Mark['type'], string> = { bookmark: 'bookmark', highlight: 'highlight', remark: 'remark', summary: 'summary' }
+const KIND: Record<Mark['type'], string> = { bookmark: 'Bookmark', highlight: 'Highlight', remark: 'Remark', summary: 'Summary' }
 
 export default function MarksPanel(p: Props) {
   const [scope, setScope] = useState<'here' | 'all'>('here')
@@ -30,7 +32,7 @@ export default function MarksPanel(p: Props) {
   const here = p.current?.loc
   const top = p.marks.filter((m) => !m.parentId && (scope === 'all' || sameSpot(m.location, here)))
   const replies = (id: string) => p.marks.filter((m) => m.parentId === id).sort((a, b) => a.createdAt - b.createdAt)
-  const who = (m: Mark) => (m.authorKind === 'assistant' ? '✨ Assistant' : p.people.get(m.authorId)?.label ?? 'Someone')
+  const who = (m: Mark) => (m.authorKind === 'assistant' ? 'Assistant' : p.people.get(m.authorId)?.label ?? 'Someone')
   const unit = p.isPdf ? 'page' : 'chapter'
 
   const post = () => {
@@ -45,19 +47,19 @@ export default function MarksPanel(p: Props) {
     return (
       <li key={m.id} className={`mark ${nested ? 'nested' : ''}`} style={{ borderLeftColor: color }}>
         <div className="mark-head">
-          <span>{ICON[m.type]} <b>{who(m)}</b>{m.visibility === 'private' && <em className="tag">private</em>}{m.scope && <em className="tag">{m.scope}</em>}</span>
-          <button className="link" onClick={() => p.onJump(m.location)}>{m.location.label || 'go'}</button>
+          <span className="mark-who"><span className="mark-ic" title={KIND[m.type]} style={{ color }}><Icon name={ICON[m.type]} size={16} /></span><b>{who(m)}</b>{m.visibility === 'private' && <em className="tag"><Icon name="lock" size={11} />Only you</em>}{m.scope && <em className="tag">{m.scope}</em>}</span>
+          <button className="link" onClick={() => p.onJump(m.location)} title="Go to this place">{shortLoc(m.location)}</button>
         </div>
-        {m.location.quote && <blockquote>“{m.location.quote}”</blockquote>}
-        {m.text && <p>{m.text}</p>}
+        {m.location.quote && <blockquote style={{ ['--c' as string]: color }}>{m.location.quote}</blockquote>}
+        {m.text && <p className="words">{m.text}</p>}
         <div className="mark-actions">
           {m.type === 'remark' && !nested && <button className="link" onClick={() => setReply(reply === m.id ? null : m.id)}>Reply</button>}
-          {mine && <button className="link" onClick={() => p.onUpdate(m.id, { visibility: m.visibility === 'shared' ? 'private' : 'shared' })}>{m.visibility === 'shared' ? 'Make private' : 'Share'}</button>}
+          {mine && <button className="link" onClick={() => p.onUpdate(m.id, { visibility: m.visibility === 'shared' ? 'private' : 'shared' })}>{m.visibility === 'shared' ? 'Make private' : 'Share with everyone'}</button>}
           {(mine || (p.myId === p.creatorId && m.type === 'remark')) && <button className="link danger" onClick={() => p.onDelete(m.id)}>Delete</button>}
         </div>
         {reply === m.id && (
           <div className="reply">
-            <input value={replyText} onChange={(e) => setReplyText(e.target.value)} placeholder="Write a reply…" autoFocus
+            <input value={replyText} onChange={(e) => setReplyText(e.target.value)} placeholder="Write a reply and press Enter" autoFocus aria-label="Reply"
               onKeyDown={(e) => { if (e.key === 'Enter' && replyText.trim()) { p.onAdd({ type: 'remark', location: m.location, text: replyText, parentId: m.id }); setReplyText(''); setReply(null) } }} />
           </div>
         )}
@@ -69,10 +71,10 @@ export default function MarksPanel(p: Props) {
   return (
     <div className="panel-body">
       <div className="quick">
-        <button disabled={!here} onClick={() => here && p.onAdd({ type: 'bookmark', location: here, text: '' })}>🔖 Bookmark this {unit}</button>
-        <button disabled={!p.selection} onClick={() => p.selection && p.onAdd({ type: 'highlight', location: p.selection, text: '' })}>🖍 Highlight selection</button>
+        <button disabled={!here} onClick={() => here && p.onAdd({ type: 'bookmark', location: here, text: '' })}><Icon name="bookmark" size={18} />Bookmark this {unit}</button>
+        <button disabled={!p.selection} title={p.selection ? '' : `Select text on the ${unit} first`} onClick={() => p.selection && p.onAdd({ type: 'highlight', location: p.selection, text: '' })}><Icon name="highlight" size={18} />Highlight selection</button>
       </div>
-      {p.selection?.quote && <blockquote className="sel">Selected: “{p.selection.quote.slice(0, 140)}”</blockquote>}
+      {p.selection?.quote && <blockquote className="sel">{p.selection.quote.slice(0, 140)}</blockquote>}
       <div className="composer">
         <div className="chips">
           {(['remark', 'summary'] as const).map((k) => <button key={k} className={kind === k ? 'chip on' : 'chip'} onClick={() => setKind(k)}>{k === 'remark' ? 'Remark' : 'Summary'}</button>)}
@@ -84,7 +86,7 @@ export default function MarksPanel(p: Props) {
         </div>
         <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={kind === 'remark' ? `Remark on this ${unit}…` : 'Write a summary…'} rows={3} />
         <div className="row">
-          <label><input type="checkbox" checked={priv} onChange={(e) => setPriv(e.target.checked)} /> Private</label>
+          <label className="switch"><input type="checkbox" checked={priv} onChange={(e) => setPriv(e.target.checked)} /> Only me</label>
           <button className="primary" onClick={post} disabled={!text.trim() || !here}>Post</button>
         </div>
       </div>
@@ -92,7 +94,7 @@ export default function MarksPanel(p: Props) {
         <button className={scope === 'here' ? 'chip on' : 'chip'} onClick={() => setScope('here')}>This {unit}</button>
         <button className={scope === 'all' ? 'chip on' : 'chip'} onClick={() => setScope('all')}>Everything</button>
       </div>
-      <ul className="marks">{top.length ? top.map((m) => row(m)) : <li className="empty-small">Nothing here yet.</li>}</ul>
+      <ul className="marks">{top.length ? top.map((m) => row(m)) : <li className="empty-small">{scope === 'here' ? `No marks on this ${unit} yet. Select some text to highlight it, or write the first remark above.` : 'No marks yet.'}</li>}</ul>
     </div>
   )
 }

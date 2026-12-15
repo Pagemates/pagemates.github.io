@@ -5,13 +5,13 @@ export type ThemePref = 'system' | 'light' | 'dark' | 'sepia'
 export type Theme = Exclude<ThemePref, 'system'>
 
 export const THEME_LABEL: Record<ThemePref, string> = { system: 'System', light: 'Light', dark: 'Dark', sepia: 'Reading' }
-export const THEME_ICON: Record<ThemePref, string> = { system: '🖥', light: '☀️', dark: '🌙', sepia: '📖' }
+export const THEME_ICON: Record<ThemePref, string> = { system: 'monitor', light: 'sun', dark: 'moon', sepia: 'book' } // Icon names
 export const THEME_ORDER: ThemePref[] = ['system', 'light', 'dark', 'sepia']
 /** Colors used inside EPUB pages, which live in their own iframe. */
 export const EPUB_COLORS: Record<Theme, { bg: string; fg: string }> = {
-  light: { bg: '#ffffff', fg: '#1d1d1f' },
-  dark: { bg: '#1b1c1f', fg: '#dcdce2' },
-  sepia: { bg: '#f4ecd8', fg: '#3b2f1e' },
+  light: { bg: '#fdfcfe', fg: '#241b3d' },
+  dark: { bg: '#1b1626', fg: '#e4dff0' },
+  sepia: { bg: '#f1e8d3', fg: '#3b2f1e' },
 }
 
 const KEY = 'pagemates.theme'
