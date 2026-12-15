@@ -1,0 +1,56 @@
+export type MarkType = 'bookmark' | 'highlight' | 'remark' | 'summary'
+
+export interface Location {
+  kind: 'pdf' | 'epub'
+  page?: number // pdf
+  cfi?: string // epub
+  label: string
+  chapter?: string // epub: chapter title, for position metadata
+  quote?: string
+}
+
+export interface Mark {
+  id: string
+  type: MarkType
+  location: Location
+  text: string
+  scope?: 'page' | 'section' | 'document'
+  parentId?: string
+  visibility: 'shared' | 'private'
+  discussed?: boolean
+  authorId: string
+  authorKind: 'participant' | 'assistant'
+  createdAt: number
+  editedAt?: number
+}
+
+/** What others may know about where someone is reading. */
+export interface PositionMeta { label: string; chapter?: string; page?: number; at: number }
+
+export interface Participant { id: string; name: string; label: string; color: string }
+
+export interface SessionInfo {
+  code: string
+  title: string
+  docName: string
+  docType: 'pdf' | 'epub'
+  creatorId: string
+  presenterId: string | null
+  presenterLoc: Location | null
+}
+
+/** What a reader reports each time the visible page changes. */
+export interface PageInfo { loc: Location; text: string }
+
+/** A reader jumps when this changes (nonce makes repeated jumps to the same place work). */
+export interface Target { loc: Location; nonce: number }
+
+export interface ReaderProps {
+  data: ArrayBuffer
+  theme: 'light' | 'dark' | 'sepia'
+  marks: Mark[] // marks to draw (highlights); readers ignore other types
+  colorOf: (m: Mark) => string
+  target: Target | null
+  onPage: (p: PageInfo, byUser: boolean) => void
+  onSelect: (loc: Location | null) => void
+}

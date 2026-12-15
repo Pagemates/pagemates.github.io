@@ -1,0 +1,49 @@
+// Session state owned by the host browser. Plain data, no I/O.
+import type { Mark, Participant, PositionMeta, SessionInfo } from '../types'
+
+const COLORS = ['#e4572e', '#17bebb', '#ffc914', '#76b041', '#a45ee5', '#f28ab2', '#2e86ab', '#ff8c42']
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+
+export interface HostSession extends SessionInfo {
+  createdAt: number
+  lastActive: number
+  participants: Record<string, Participant>
+  positions: Record<string, PositionMeta> // pid -> metadata only
+  marks: Mark[]
+}
+
+export const newCode = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => CODE_CHARS[b % CODE_CHARS.length]).join('')
+
+export function createSession(a: { title: string; docName: string; docType: 'pdf' | 'epub'; creator: { id: string; name: string } }, code = newCode()): HostSession {
+  const s: HostSession = {
+    code, title: a.title, docName: a.docName, docType: a.docType,
+    createdAt: Date.now(), lastActive: Date.now(),
+    creatorId: a.creator.id,
+    presenterId: null, // nobody presents until someone chooses to
+    presenterLoc: null,
+    participants: {}, positions: {}, marks: [],
+  }
+  addParticipant(s, a.creator)
+  return s
+}
+
+/** Add or rename a participant. Duplicate names get a numeric suffix ("Ravi · 2"). */
+export function addParticipant(s: HostSession, { id, name }: { id: string; name: string }): Participant {
+  const clean = String(name || '').trim().slice(0, 40) || 'Guest'
+  const existing = s.participants[id]
+  if (existing) { existing.name = clean; return existing }
+  const same = Object.values(s.participants).filter((p) => p.name === clean).length
+  const p: Participant = {
+    id, name: clean,
+    label: same ? `${clean} · ${same + 1}` : clean,
+    color: COLORS[Object.keys(s.participants).length % COLORS.length],
+  }
+  s.participants[id] = p
+  s.lastActive = Date.now()
+  return p
+}
+
+/** Marks a given participant may see: all shared, plus their own private ones. */
+export const visibleMarks = (s: HostSession, pid: string) =>
+  s.marks.filter((m) => m.visibility === 'shared' || m.authorId === pid)
