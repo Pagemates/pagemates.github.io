@@ -72,8 +72,30 @@ export default function PdfReader({ data, marks, colorOf, target, onPage, onSele
     }
   }, [target, doc])
 
-  // A new page starts at its top.
-  useEffect(() => { wrap.current?.scrollTo({ top: 0 }) }, [page])
+  // A new page starts at its top, unless we arrived by going back past an edge: then it starts where you left off.
+  const landing = useRef<'top' | 'bottom' | 'end'>('top')
+  useEffect(() => {
+    const el = wrap.current
+    if (!el) return
+    const l = landing.current; landing.current = 'top'
+    // wait a frame: the page is re-rendered at its size first
+    requestAnimationFrame(() => {
+      if (l === 'bottom') el.scrollTo({ top: el.scrollHeight })
+      else if (l === 'end') el.scrollTo({ left: el.scrollWidth, top: 0 })
+      else el.scrollTo({ top: 0, left: 0 })
+    })
+  }, [page])
+
+  // Turn a page. Going back lands at the end of the previous page (so reading backwards feels continuous).
+  const docRef = useRef(doc); docRef.current = doc
+  const turn = useCallback((dir: 1 | -1, how: 'v' | 'h' = 'v') => {
+    const d = docRef.current
+    if (!d) return
+    const n = Math.min(Math.max(1, pageRef.current + dir), d.numPages)
+    if (n === pageRef.current) return
+    landing.current = dir === 1 ? 'top' : how === 'h' ? 'end' : 'bottom'
+    setPage(n)
+  }, [])
 
   /** Change zoom, keeping the document point under (cx, cy) fixed on screen. Defaults to the middle of the view. */
   const zoomTo = useCallback((z: number, cx?: number, cy?: number) => {
@@ -121,8 +143,19 @@ export default function PdfReader({ data, marks, colorOf, target, onPage, onSele
     const el = wrap.current
     if (!el) return
     let idle: number
+    let over = 0, overAt = 0, locked = 0
     const wheel = (e: WheelEvent) => {
-      if (!e.ctrlKey) return // trackpad pinch arrives as ctrl+wheel
+      if (!e.ctrlKey) {
+        // Keep scrolling past the end of a page and the next one follows (and the same upward), like a continuous document.
+        const atEnd = e.deltaY > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 2
+        const atStart = e.deltaY < 0 && el.scrollTop <= 1
+        const now = Date.now()
+        if ((atEnd || atStart) && now > locked) {
+          over = now - overAt > 400 ? e.deltaY : over + e.deltaY; overAt = now
+          if (Math.abs(over) > 160) { over = 0; locked = now + 600; turn(atEnd ? 1 : -1, 'v') }
+        } else if (!atEnd && !atStart) over = 0
+        return
+      } // trackpad pinch arrives as ctrl+wheel
       e.preventDefault()
       beginLive(e.clientX, e.clientY)
       moveLive((live.current?.ratio ?? 1) * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY)
@@ -150,15 +183,18 @@ export default function PdfReader({ data, marks, colorOf, target, onPage, onSele
   // Touch: two fingers pinch; at the fitted size a quick horizontal swipe turns the page; a tap on the middle
   // toggles the controls and a tap on the outer edges turns the page.
   const ptrs = useRef(new Map<number, { x: number; y: number }>())
-  const start = useRef<{ x: number; y: number; t: number; d0: number } | null>(null)
+  const start = useRef<{ x: number; y: number; t: number; d0: number; sl: number; atL: boolean; atR: boolean } | null>(null)
   const dist = () => { const [a, b] = [...ptrs.current.values()]; return Math.hypot(a.x - b.x, a.y - b.y) }
   const mid = () => { const [a, b] = [...ptrs.current.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } }
   const go = (n: number) => doc && setPage(Math.min(Math.max(1, n), doc.numPages))
   const onDown = (e: React.PointerEvent) => {
     if (e.pointerType !== 'touch') return
     ptrs.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
-    if (ptrs.current.size === 2) { const m = mid(); beginLive(m.x, m.y); start.current = { x: 0, y: 0, t: 0, d0: dist() } }
-    else if (ptrs.current.size === 1) start.current = { x: e.clientX, y: e.clientY, t: Date.now(), d0: 0 }
+    if (ptrs.current.size === 2) { const m = mid(); beginLive(m.x, m.y); start.current = { x: 0, y: 0, t: 0, d0: dist(), sl: 0, atL: false, atR: false } }
+    else if (ptrs.current.size === 1) {
+      const w = wrap.current!
+      start.current = { x: e.clientX, y: e.clientY, t: Date.now(), d0: 0, sl: w.scrollLeft, atL: w.scrollLeft <= 1, atR: w.scrollLeft + w.clientWidth >= w.scrollWidth - 1 }
+    }
   }
   const onMove = (e: React.PointerEvent) => {
     if (!ptrs.current.has(e.pointerId)) return
@@ -177,10 +213,15 @@ export default function PdfReader({ data, marks, colorOf, target, onPage, onSele
     if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
       if ((e.target as HTMLElement).closest('button, a, input')) return
       const r = wrap.current!.getBoundingClientRect(), f = (e.clientX - r.left) / r.width
-      if (zoomRef.current <= 1.02 && f < 0.18) go(pageRef.current - 1)
-      else if (zoomRef.current <= 1.02 && f > 0.82) go(pageRef.current + 1)
+      // edge taps turn the page at any zoom; the middle toggles the controls
+      if (f < 0.14) turn(-1, 'h')
+      else if (f > 0.86) turn(1, 'h')
       else onTap?.()
-    } else if (zoomRef.current <= 1.02 && Math.abs(dx) > 60 && Math.abs(dy) < 45) go(pageRef.current + (dx < 0 ? 1 : -1))
+    } else if (Math.abs(dx) > 60 && Math.abs(dy) < 45) {
+      // swipe turns the page when the page cannot scroll further that way (always, at fit size)
+      if (dx < 0 && s.atR) turn(1, 'h')
+      else if (dx > 0 && s.atL) turn(-1, 'h')
+    }
   }
 
   // Render the current page (canvas + selectable text layer) at the fitted size times the zoom.

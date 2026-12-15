@@ -342,9 +342,14 @@ blockquote.sel { display: block; padding: 8px 12px; border-left: 3px solid var(-
   .pin { top: 2px; } .pin-dot { width: 22px; height: 22px; font-size: 11px; }
   .rail-track::before { top: 14px; }
   .reader-scroll { padding: 6px; }
-  .pager { gap: 8px; padding: 4px 6px; }
-  .pager button { min-width: 36px; min-height: 38px; }
-  .zoom-level { min-width: 48px; }
+  /* one row on a 360px screen: page controls left, zoom right */
+  .pager { flex-wrap: nowrap; justify-content: space-between; gap: 4px; padding: 3px 6px; }
+  .pager-group { gap: 0; flex: none; }
+  .pager button { min-width: 34px; min-height: 38px; padding: 0 4px; }
+  .pager input { width: 42px; padding: 6px 2px; }
+  .pager-page { gap: 3px; font-size: 14px; }
+  .zoom-level { min-width: 46px; font-size: 13px; }
+  .pager .where { font-size: 12.5px; max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 /* Phone held sideways: there is almost no height, so the page gets it all except one slim bar each side */
 @media (max-height: 500px) and (orientation: landscape) {
