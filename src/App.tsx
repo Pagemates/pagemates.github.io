@@ -9,7 +9,7 @@ const codeFromHash = () => location.hash.match(/^#\/s\/([A-Za-z0-9]{6}(?:~[A-Za-
 export default function App() {
   const [code, setCode] = useState<string | null>(null)
   const [settings, setSettings] = useState(false)
-  const [msg, setMsg] = useState('')
+  const [invite, setInvite] = useState('') // an invite link was opened but we do not know the visitor's name yet
 
   const enter = (c: string) => { location.hash = `#/s/${c}`; setCode(c) }
   const leave = () => { history.replaceState(null, '', location.pathname); setCode(null) }
@@ -18,14 +18,14 @@ export default function App() {
   useEffect(() => {
     const c = codeFromHash()
     if (!c) return
-    if (!getName()) { setMsg('Enter your name, then paste the invite link again to join.'); return }
+    if (!getName()) { setInvite(location.href); return }
     setCode(c)
   }, [])
 
   return (
     <>
       {code ? <SessionView key={code} code={code} onLeave={leave} onSettings={() => setSettings(true)} />
-        : <><Home onEnter={enter} onSettings={() => setSettings(true)} />{msg && <p className="error banner">{msg}</p>}</>}
+        : <><Home onEnter={enter} onSettings={() => setSettings(true)} invite={invite} /></>}
       {settings && <SettingsDialog onClose={() => setSettings(false)} />}
     </>
   )

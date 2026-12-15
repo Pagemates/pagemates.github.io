@@ -71,8 +71,8 @@ export default function MarksPanel(p: Props) {
   return (
     <div className="panel-body">
       <div className="quick">
-        <button disabled={!here} onClick={() => here && p.onAdd({ type: 'bookmark', location: here, text: '' })}><Icon name="bookmark" size={18} />Bookmark this {unit}</button>
-        <button disabled={!p.selection} title={p.selection ? '' : `Select text on the ${unit} first`} onClick={() => p.selection && p.onAdd({ type: 'highlight', location: p.selection, text: '' })}><Icon name="highlight" size={18} />Highlight selection</button>
+        <button disabled={!here} onClick={() => here && p.onAdd({ type: 'bookmark', location: here, text: '' })}><Icon name="bookmark" size={18} />Bookmark</button>
+        <button disabled={!p.selection} title={p.selection ? '' : `Select text on the ${unit} first`} aria-label="Highlight selection" onClick={() => p.selection && p.onAdd({ type: 'highlight', location: p.selection, text: '' })}><Icon name="highlight" size={18} />Highlight</button>
       </div>
       {p.selection?.quote && <blockquote className="sel">{p.selection.quote.slice(0, 140)}</blockquote>}
       <div className="composer">

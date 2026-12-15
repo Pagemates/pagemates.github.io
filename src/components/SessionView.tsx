@@ -148,7 +148,7 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
                   return (
                     <span key={p.id} className="reader-chip" title={pos?.label} style={{ ['--c' as string]: p.color }}>
                       <i /><b>{p.id === me ? 'You' : p.label}</b>
-                      <span>{pos?.chapter || pos?.label || '…'}</span>
+                      <span>{pos?.label || '…'}</span>
                       {mode && <em className="tag">{mode}</em>}
                     </span>
                   )

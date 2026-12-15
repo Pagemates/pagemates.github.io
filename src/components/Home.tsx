@@ -6,9 +6,9 @@ import { THEME_ICON, THEME_LABEL, useTheme } from '../theme'
 import HeroSheet from './HeroSheet'
 import Icon from './Icon'
 
-export default function Home({ onEnter, onSettings }: { onEnter: (code: string) => void; onSettings: () => void }) {
+export default function Home({ onEnter, onSettings, invite = '' }: { onEnter: (code: string) => void; onSettings: () => void; invite?: string }) {
   const [name, setN] = useState(getName())
-  const [link, setLink] = useState('')
+  const [link, setLink] = useState(invite)
   const [file, setFile] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
@@ -37,11 +37,19 @@ export default function Home({ onEnter, onSettings }: { onEnter: (code: string) 
 
       <section className="hero">
         <div className="hero-copy">
+          {invite && (
+            <div className="invited" role="status">
+              <b>You have been invited to read together.</b>
+              <span>Enter your name and join. The host's browser will send you the document.</span>
+              <input value={name} onChange={(e) => setN(e.target.value)} placeholder="Your name" aria-label="Your name" autoComplete="nickname" autoFocus />
+              <button className="primary" disabled={busy} onClick={() => go(() => joinSession(invite, name))}>Join session</button>
+            </div>
+          )}
           <h1>Read the same page, together.</h1>
           <p className="lead">Open a PDF or EPUB, share a link, and read at the same moment. Mark what matters, reply in the margin, and ask the Assistant when a passage is hard. Nothing is uploaded to a server: the file goes straight from your browser to theirs.</p>
-          <label className="field">Your name
+          {!invite && <label className="field">Your name
             <input value={name} onChange={(e) => setN(e.target.value)} placeholder="How should others see you?" autoComplete="nickname" />
-          </label>
+          </label>}
         </div>
         <HeroSheet />
       </section>

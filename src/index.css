@@ -97,6 +97,10 @@ code { background: var(--line-2); padding: 1px 6px; border-radius: var(--r-sm); 
 .hero h1 { font-size: clamp(34px, 5.2vw, 56px); font-weight: 560; line-height: 1.05; letter-spacing: -.025em; max-width: 14ch; text-wrap: balance; }
 .lead { margin: 24px 0 28px; color: var(--ink-2); font-size: 17px; line-height: 1.6; max-width: 52ch; }
 .hero .field { max-width: 360px; }
+.invited { display: grid; gap: 6px; justify-items: start; padding: 14px 16px; margin-bottom: 22px; background: var(--accent-soft); border-left: 3px solid var(--accent); border-radius: 0 var(--r) var(--r) 0; max-width: 52ch; }
+.invited span { color: var(--ink-2); font-size: 14.5px; }
+.invited input { margin-top: 4px; }
+.invited button { margin-top: 6px; }
 
 .sheet { margin: 0; position: relative; }
 .sheet-page { background: var(--page-bg); border: 1px solid var(--line); border-radius: 4px; padding: 30px 30px 26px; box-shadow: var(--shadow); font-family: var(--serif); font-size: 15.5px; line-height: 1.75; color: var(--ink); transform: rotate(.6deg); }
@@ -203,6 +207,7 @@ code { background: var(--line-2); padding: 1px 6px; border-radius: var(--r-sm); 
 .textLayer ::selection { background: color-mix(in srgb, var(--accent) 32%, transparent); }
 .pager { display: flex; justify-content: center; align-items: center; gap: 14px; padding: 6px; background: var(--paper); border-top: 1px solid var(--line); }
 .pager button { min-width: 44px; font-size: 20px; }
+.pager .where { min-width: 0; max-width: 46%; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); font: 14px var(--serif); }
 .pager input { width: 64px; text-align: center; display: inline-block; }
 [data-theme='dark'] .pdf-page canvas { filter: invert(.9) hue-rotate(180deg); }
 [data-theme='sepia'] .pdf-page canvas { filter: sepia(.55) contrast(.95) brightness(.97); }

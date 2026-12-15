@@ -14,6 +14,7 @@ export default function EpubReader({ data, theme, marks, colorOf, target, onPage
   const cb = useRef({ onPage, onSelect })
   cb.current = { onPage, onSelect }
   const [err, setErr] = useState('')
+  const [where, setWhere] = useState('')
   const themeRef = useRef(theme)
   themeRef.current = theme
 
@@ -34,7 +35,8 @@ export default function EpubReader({ data, theme, marks, colorOf, target, onPage
       const pct = Math.round((b.locations?.percentageFromCfi ? b.locations.percentageFromCfi(l.start.cfi) : l.start.percentage) * 100) || 0
       const href = (l.start.href || '').split('#')[0]
       const chapter = toc.current.find((t) => t.href.split('#')[0] === href)?.label.trim()
-      const loc: Location = { kind: 'epub', cfi: l.start.cfi, chapter, label: `${chapter ?? 'Position'} · ${pct}%` }
+      const loc: Location = { kind: 'epub', cfi: l.start.cfi, chapter, label: `${chapter ?? (pct === 0 ? 'Cover' : 'Book')}, ${pct}%` }
+      setWhere(loc.label)
       cb.current.onPage({ loc, text }, byUser.current)
       byUser.current = true
     })
@@ -62,7 +64,14 @@ export default function EpubReader({ data, theme, marks, colorOf, target, onPage
     const el = host.current
     if (!el) return
     let t: number
-    const ro = new ResizeObserver(() => { clearTimeout(t); t = window.setTimeout(() => rend.current?.resize(el.clientWidth, el.clientHeight), 150) })
+    // epub.js has no layout manager until the book has opened; resizing earlier throws (large books open slowly).
+    const ro = new ResizeObserver(() => {
+      clearTimeout(t)
+      t = window.setTimeout(() => {
+        const r = rend.current as (Rendition & { manager?: unknown }) | null
+        if (r?.manager) try { r.resize(el.clientWidth, el.clientHeight) } catch { /* destroyed meanwhile */ }
+      }, 150)
+    })
     ro.observe(el)
     return () => { clearTimeout(t); ro.disconnect() }
   }, [])
@@ -93,7 +102,7 @@ export default function EpubReader({ data, theme, marks, colorOf, target, onPage
       <div className="reader-scroll epub-host" ref={host} />
       <div className="pager">
         <button onClick={() => { rend.current?.prev() }} aria-label="Previous page">‹</button>
-        <span>Swipe or use the arrows</span>
+        <span className="where">{where || 'Swipe or use the arrows'}</span>
         <button onClick={() => { rend.current?.next() }} aria-label="Next page">›</button>
       </div>
     </div>

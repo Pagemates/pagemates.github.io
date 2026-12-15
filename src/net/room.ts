@@ -6,6 +6,7 @@ import { addParticipant, type HostSession } from '../core/store'
 import { handle, presence, snapshot, toOne, type Msg, type Out } from '../core/hub'
 import { removeSession, saveSession } from './db'
 import { turnServers } from './ice'
+import { toArrayBuffer } from '../core/bytes'
 
 const APP_ID = 'pagemates.app'
 const HELLO_RETRY_MS = 3000
@@ -48,7 +49,8 @@ export function connectHost(s: HostSession, doc: ArrayBuffer, me: string, ev: Co
   const online = () => [...new Set([me, ...peers.values()])]
   const deliver = (outs: Out[]) => {
     for (const o of outs) {
-      if (!o.only || o.only(me)) ev.onMsg(o.msg)
+      // The host's own UI gets a copy: the rules mutate session state in place, and React skips updates for an unchanged reference.
+      if (!o.only || o.only(me)) ev.onMsg(structuredClone(o.msg))
       for (const [peerId, pid] of peers) if (!o.only || o.only(pid)) down.send(o.msg, { target: peerId }).catch(() => {})
     }
   }
@@ -84,7 +86,7 @@ export function connectHost(s: HostSession, doc: ArrayBuffer, me: string, ev: Co
   })
 
   ev.onStatus('open')
-  ev.onMsg(snapshot(s, me, online()))
+  ev.onMsg(structuredClone(snapshot(s, me, online())))
   return {
     role: 'host',
     invite,
@@ -122,7 +124,10 @@ export function connectGuest(token: string, me: string, name: string, ev: ConnEv
     } else if (peerId !== hostPeer) return // ignore anyone who has not introduced themselves as host
     ev.onMsg(m)
   })
-  docIn.onMessage((d) => { cached = d; docWaiter?.(d); docWaiter = null })
+  docIn.onMessage((d) => {
+    const buf = toArrayBuffer(d as unknown as ArrayBuffer | ArrayBufferView)
+    cached = buf; docWaiter?.(buf); docWaiter = null
+  })
 
   return {
     role: 'guest',
