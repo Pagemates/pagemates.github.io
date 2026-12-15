@@ -1,4 +1,5 @@
 import { pid } from './identity'
+import { inviteToken, parseInvite } from './core/invite'
 import { createSession as newSession, newCode } from './core/store'
 import { listSessions, loadSession, removeSession, saveSession } from './net/db'
 import type { Location } from './types'
@@ -14,10 +15,10 @@ export async function createSession(file: File, title: string, name: string) {
 }
 
 /** Joining needs no network call: the connection is made when the session view opens. */
-export async function joinSession(code: string, _name: string) {
-  const c = code.trim().toUpperCase()
-  if (!/^[A-Z0-9]{6}$/.test(c)) throw new Error('session codes are 6 letters or digits')
-  return { code: c }
+export async function joinSession(text: string, _name: string) {
+  const inv = parseInvite(text)
+  if (!inv?.hostId) throw new Error('Paste the full invite link (or code~key) from the host. A bare code cannot prove who the host is.')
+  return { code: inviteToken(inv) }
 }
 
 export const hostedSessions = async () =>

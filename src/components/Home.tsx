@@ -35,8 +35,8 @@ export default function Home({ onEnter, onSettings }: { onEnter: (code: string) 
       </section>
       <section className="card">
         <h2>Join a session</h2>
-        <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Session code" maxLength={6} className="code" autoCapitalize="characters" />
-        <button className="primary" disabled={code.length < 6 || busy} onClick={() => go(() => joinSession(code, name))}>Join</button>
+        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Paste invite link" className="code" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+        <button className="primary" disabled={code.trim().length < 6 || busy} onClick={() => go(() => joinSession(code, name))}>Join</button>
       </section>
       {mine.length > 0 && (
         <section className="card">

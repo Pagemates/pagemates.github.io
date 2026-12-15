@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { sameLoc } from '../api'
+import { inviteLink } from '../core/invite'
 import { getCallHost, getName, pid } from '../identity'
 import { useSession } from '../useSession'
 import { THEME_ICON, THEME_LABEL, useTheme } from '../theme'
@@ -94,7 +95,7 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
     <div className="session">
       <header className="bar">
         <button className="link" onClick={onLeave} aria-label="Leave session">←</button>
-        <div className="title"><b>{session.title}</b><small>Code <code>{code}</code>{live.status !== 'open' && ` · ${live.note || 'reconnecting…'}`}</small></div>
+        <div className="title"><b>{session.title}</b><small>Code <code>{session.code}</code>{live.status !== 'open' && ` · ${live.note || 'reconnecting…'}`}</small></div>
         <div className="presence">
           {inCall && <span className="pill live">● In call</span>}
           <div className="seg" role="group" aria-label="Reading mode">
@@ -170,7 +171,7 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
               ? <div className="panel-body"><p>Talk while you read. Opens a shared call room for this session (needs network, camera and mic).</p><button className="primary" onClick={() => setInCall(true)}>Join call</button></div>
               : <>
                   <iframe title="Call" className="call" allow="camera; microphone; display-capture; autoplay; fullscreen"
-                    src={`https://${getCallHost()}/pagemates-${code}#userInfo.displayName="${encodeURIComponent(getName() || 'Guest')}"&config.prejoinConfig.enabled=false`} />
+                    src={`https://${getCallHost()}/pagemates-${session.code}#userInfo.displayName="${encodeURIComponent(getName() || 'Guest')}"&config.prejoinConfig.enabled=false`} />
                   <div className="panel-body"><button onClick={() => setInCall(false)}>Leave call</button></div>
                 </>}
           </div>
@@ -186,7 +187,8 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
                   </li>
                 ))}
               </ul>
-              <p className="hint">Invite others with code <b>{code}</b>.</p>
+              <p className="hint">Invite others with this link. It carries the host's key, so guests can verify the host.</p>
+              {live.invite ? <div className="row"><input readOnly value={inviteLink(live.invite)} onFocus={(e) => e.target.select()} aria-label="Invite link" /><button onClick={() => navigator.clipboard?.writeText(inviteLink(live.invite))}>Copy</button></div> : <p className="hint">Preparing link…</p>}
               {me === session.creatorId && <button className="danger" onClick={async () => { if (confirm('Delete this session and its file for everyone?')) { await live.deleteSession(); onLeave() } }}>Delete session</button>}
               {live.role === 'host' && <p className="hint">You are the host: keep this tab open so others can join and read. Your session is saved on this device.</p>}
             </div>

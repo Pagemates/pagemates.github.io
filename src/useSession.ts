@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { loadHosted, forgetSession } from './api'
 import { pid, getName } from './identity'
 import { connectGuest, connectHost, type Conn } from './net/room'
+import { parseInvite } from './core/invite'
 import type { Msg } from './core/hub'
 import type { Location, Mark, Participant, PositionMeta, SessionInfo } from './types'
 
@@ -17,6 +18,8 @@ export interface LiveSession {
   positions: Record<string, PositionMeta>
   send: (msg: object) => void
   getDoc: () => Promise<ArrayBuffer>
+  /** shareable token, e.g. ABC234~hostId (empty until known) */
+  invite: string
   deleteSession: () => Promise<void>
 }
 
@@ -24,7 +27,7 @@ export interface LiveSession {
  * Live session state. If this device hosts `code` (found in IndexedDB) it runs as Host,
  * otherwise as a Guest that connects to the host peer-to-peer.
  */
-export function useSession(code: string): LiveSession {
+export function useSession(token: string): LiveSession {
   const [status, setStatus] = useState<LiveSession['status']>('connecting')
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
@@ -34,7 +37,9 @@ export function useSession(code: string): LiveSession {
   const [online, setOnline] = useState<string[]>([])
   const [marks, setMarks] = useState<Mark[]>([])
   const [positions, setPositions] = useState<Record<string, PositionMeta>>({})
+  const [invite, setInvite] = useState('')
   const conn = useRef<Conn | null>(null)
+  const code = parseInvite(token)?.code ?? token
 
   useEffect(() => {
     let dead = false
@@ -63,12 +68,14 @@ export function useSession(code: string): LiveSession {
     const timer = setTimeout(async () => {
       const saved = await loadHosted(code)
       if (dead) return
-      c = saved ? connectHost(saved.state, saved.doc, pid(), ev) : connectGuest(code, pid(), getName(), ev)
+      if (!saved && !parseInvite(token)?.hostId) { setError('This link has no host key. Ask the host for the full invite link.'); setStatus('closed'); return }
+      c = saved ? connectHost(saved.state, saved.doc, pid(), ev) : connectGuest(token, pid(), getName(), ev)
       conn.current = c
       setRole(c.role)
+      void c.invite.then((i) => !dead && setInvite(i))
     }, 0)
     return () => { dead = true; clearTimeout(timer); c?.close(); conn.current = null }
-  }, [code])
+  }, [token, code])
 
   const send = useCallback((msg: object) => conn.current?.send(msg as Msg), [])
   const getDoc = useCallback(() => (conn.current ? conn.current.getDoc() : Promise.reject(new Error('not connected'))), [])
@@ -76,5 +83,5 @@ export function useSession(code: string): LiveSession {
     conn.current?.send({ t: 'session.delete' })
     await forgetSession(code)
   }, [code])
-  return { status, note, error, role, session, participants, online, marks, positions, send, getDoc, deleteSession }
+  return { status, note, error, role, session, participants, online, marks, positions, send, getDoc, invite, deleteSession }
 }

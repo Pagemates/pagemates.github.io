@@ -4,7 +4,7 @@ import Home from './components/Home'
 import SessionView from './components/SessionView'
 import SettingsDialog from './components/SettingsDialog'
 
-const codeFromHash = () => location.hash.match(/^#\/s\/([A-Za-z0-9]{6})/)?.[1]?.toUpperCase() ?? null
+const codeFromHash = () => location.hash.match(/^#\/s\/([A-Za-z0-9]{6}(?:~[A-Za-z0-9]{22})?)$/)?.[1] ?? null
 
 export default function App() {
   const [code, setCode] = useState<string | null>(null)
@@ -18,7 +18,7 @@ export default function App() {
   useEffect(() => {
     const c = codeFromHash()
     if (!c) return
-    if (!getName()) { setMsg(`Enter your name, then join session ${c}.`); return }
+    if (!getName()) { setMsg('Enter your name, then paste the invite link again to join.'); return }
     setCode(c)
   }, [])
 

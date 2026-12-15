@@ -10,6 +10,8 @@ export interface HostSession extends SessionInfo {
   participants: Record<string, Participant>
   positions: Record<string, PositionMeta> // pid -> metadata only
   marks: Mark[]
+  /** participant id -> verified Trystero user id; stops one guest posing as another. Never sent to clients. */
+  bindings?: Record<string, string>
 }
 
 export const newCode = () =>

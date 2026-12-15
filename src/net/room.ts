@@ -1,7 +1,7 @@
 // Peer-to-peer transport. One browser is the Host (authority: owns state and document);
 // the rest are Guests. No server: peers find each other through public signaling relays
 // (Trystero) and then talk directly over WebRTC.
-import { joinRoom } from 'trystero'
+import { joinRoom, roles } from 'trystero'
 import { addParticipant, type HostSession } from '../core/store'
 import { handle, presence, snapshot, toOne, type Msg, type Out } from '../core/hub'
 import { removeSession, saveSession } from './db'
@@ -12,6 +12,8 @@ const HELLO_RETRY_MS = 3000
 
 export interface Conn {
   role: 'host' | 'guest'
+  /** token others use to join and verify this host: "CODE~hostUserId" */
+  invite: Promise<string>
   send: (msg: Msg) => void
   getDoc: () => Promise<ArrayBuffer>
   close: () => void
@@ -25,10 +27,15 @@ export interface ConnEvents {
 type Wire = { pid: string; name?: string; msg: Msg }
 
 export function connectHost(s: HostSession, doc: ArrayBuffer, me: string, ev: ConnEvents): Conn {
-  const room = joinRoom({ appId: APP_ID, turnConfig: turnServers() }, `pm-${s.code}`)
+  // selfAsAdmin: this browser's signed identity becomes the room's only 'admin'. Actions below are
+  // admin-only, so guests reject anything the host did not really send.
+  const room = joinRoom({ appId: APP_ID, turnConfig: turnServers(), use: [roles({ selfAsAdmin: true })] }, `pm-${s.code}`)
   const up = room.makeAction<Wire>('up') // guest -> host
-  const down = room.makeAction<Msg>('down') // host -> guest
-  const docOut = room.makeAction<ArrayBuffer>('doc')
+  const down = room.makeAction<Msg>('down', { roles: 'admin' }) // host -> guest
+  const docOut = room.makeAction<ArrayBuffer>('doc', { roles: 'admin' })
+  const self = room.getSelf()
+  const invite = self.then((x) => `${s.code}~${x.userId}`)
+  void self.then((x) => { (s.bindings ||= {})[me] = x.userId; persist() })
   const peers = new Map<string, string>() // peerId -> pid
   let saveTimer: ReturnType<typeof setTimeout> | undefined
   let gone = false
@@ -52,10 +59,14 @@ export function connectHost(s: HostSession, doc: ArrayBuffer, me: string, ev: Co
     } catch (e) { deliver([toOne(pid, { t: 'error', message: (e as Error).message })]) }
   }
 
-  up.onMessage((w, { peerId }) => {
+  up.onMessage((w, { peerId, userId }) => {
     if (!w || typeof w.pid !== 'string' || !w.msg) return
     // First hello binds this peer to a participant id; later messages must match it.
     if (w.msg.t === 'hello') {
+      // A participant id belongs to the first verified identity that used it.
+      const bound = (s.bindings ||= {})[w.pid]
+      if (bound && bound !== userId) { down.send({ t: 'error', message: 'name already taken by another device' }, { target: peerId }).catch(() => {}); return }
+      if (!bound) s.bindings[w.pid] = userId
       for (const [other, pid] of peers) if (pid === w.pid && other !== peerId) peers.delete(other) // reconnect from a new peer
       peers.set(peerId, w.pid)
       addParticipant(s, { id: w.pid, name: w.name ?? '' })
@@ -76,17 +87,19 @@ export function connectHost(s: HostSession, doc: ArrayBuffer, me: string, ev: Co
   ev.onMsg(snapshot(s, me, online()))
   return {
     role: 'host',
+    invite,
     send: (msg) => run(me, msg),
     getDoc: async () => doc,
     close: () => { clearTimeout(saveTimer); if (!gone) saveSession({ code: s.code, state: s, doc }).catch(() => {}); void room.leave() },
   }
 }
 
-export function connectGuest(code: string, me: string, name: string, ev: ConnEvents): Conn {
-  const room = joinRoom({ appId: APP_ID, turnConfig: turnServers() }, `pm-${code}`)
+/** `token` is "CODE~hostUserId": the room is scoped to that host, so only they hold the admin role. */
+export function connectGuest(token: string, me: string, name: string, ev: ConnEvents): Conn {
+  const room = joinRoom({ appId: APP_ID, turnConfig: turnServers(), use: [roles()] }, `pm-${token}`)
   const up = room.makeAction<Wire>('up')
-  const down = room.makeAction<Msg>('down')
-  const docIn = room.makeAction<ArrayBuffer>('doc')
+  const down = room.makeAction<Msg>('down', { roles: 'admin' })
+  const docIn = room.makeAction<ArrayBuffer>('doc', { roles: 'admin' })
   let hostPeer: string | null = null
   let docWaiter: ((d: ArrayBuffer) => void) | null = null
   let cached: ArrayBuffer | null = null
@@ -113,6 +126,7 @@ export function connectGuest(code: string, me: string, name: string, ev: ConnEve
 
   return {
     role: 'guest',
+    invite: Promise.resolve(token),
     send: (msg) => { if (hostPeer) up.send({ pid: me, msg }, { target: hostPeer }).catch(() => {}) },
     getDoc: () => {
       if (cached) return Promise.resolve(cached)
