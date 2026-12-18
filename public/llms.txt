@@ -1,21 +1,23 @@
 # Pagemates
 
-> Pagemates lets two or more people read a PDF or EPUB together in their browsers at the same moment. Share a link, mark passages, reply in the margin, ask an AI assistant, or talk over a call. Free, no accounts, no server: the file goes browser to browser (WebRTC) and is never uploaded.
+> Pagemates is a free web app for reading a PDF or EPUB together, at the same moment, with other people. One person hosts a room and shares a link; everyone reads the same document, marks passages, and replies in the margin. There are no accounts and no analytics, and no Pagemates server stores files, notes or reading activity: the document travels directly from the host's browser to each reader's browser over an encrypted WebRTC peer-to-peer connection.
 
-## How it works
+Use cases: book clubs, reviewing a document with a team, teaching a group from one page, reading along with a community.
 
-- The host opens the site, picks a PDF or EPUB, and creates a session. The host's browser is the room.
-- Guests join through an invite link and receive the document directly from the host.
-- Roles: Presenter leads the page, Followers track the Presenter, anyone can read Independently.
-- Select text to Highlight or add a Remark. Bookmarks are private by default.
-- Assistant: summarize, explain with an analogy, plain English, check understanding, or ask. It reads only the current page. Uses your own Anthropic key or a local Ollama, called straight from your browser.
-- The host's session (file and marks) is saved in that browser (IndexedDB) and can be resumed later.
+Important limits: the host's browser is the room, so the host must keep the tab open; the room ends when the host leaves. Peers find each other through public signaling relays and STUN servers, which can see connection metadata (such as IP addresses) but never document contents. The optional Assistant, if the user turns it on, sends selected text to the model provider the user chose (Anthropic, or a local Ollama). The optional Call tab uses Jitsi, so audio and video are not peer-to-peer.
 
-## Links
+## Using Pagemates
 
-- [Pagemates app](https://pagemates.github.io/): create or join a reading session
-- [Sitemap](https://pagemates.github.io/sitemap.xml)
+- [Open the app](https://pagemates.github.io/): start a session with a PDF or EPUB, or join one with an invite link.
 
-## Privacy
+## Features
 
-- No accounts, no backend, no file uploads. Private marks are only sent to their author.
+- Reading modes: read at your own pace, follow another reader, or let the host present to the whole room.
+- Marks: bookmarks, highlights on selected text, and margin remarks, optionally private to the author.
+- Review: a combined list of everyone's marks across the document.
+- Reading controls: zoom, pinch, fit-width or fit-page for PDF; text size for EPUB; a reading mode that hides the controls.
+- Host verification: invite links carry the host's cryptographic identity, so a guest only joins the real host's room.
+
+## Optional
+
+- [Source code](https://github.com/Pagemates/pagemates.github.io): the app's open source repository.
