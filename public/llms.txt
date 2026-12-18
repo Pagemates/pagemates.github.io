@@ -1,0 +1,21 @@
+# Pagemates
+
+> Pagemates lets two or more people read a PDF or EPUB together in their browsers at the same moment. Share a link, mark passages, reply in the margin, ask an AI assistant, or talk over a call. Free, no accounts, no server: the file goes browser to browser (WebRTC) and is never uploaded.
+
+## How it works
+
+- The host opens the site, picks a PDF or EPUB, and creates a session. The host's browser is the room.
+- Guests join through an invite link and receive the document directly from the host.
+- Roles: Presenter leads the page, Followers track the Presenter, anyone can read Independently.
+- Select text to Highlight or add a Remark. Bookmarks are private by default.
+- Assistant: summarize, explain with an analogy, plain English, check understanding, or ask. It reads only the current page. Uses your own Anthropic key or a local Ollama, called straight from your browser.
+- The host's session (file and marks) is saved in that browser (IndexedDB) and can be resumed later.
+
+## Links
+
+- [Pagemates app](https://pagemates.github.io/): create or join a reading session
+- [Sitemap](https://pagemates.github.io/sitemap.xml)
+
+## Privacy
+
+- No accounts, no backend, no file uploads. Private marks are only sent to their author.
