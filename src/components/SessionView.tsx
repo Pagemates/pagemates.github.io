@@ -237,14 +237,16 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
                   </li>
                 ))}
               </ul>
-              <div className="invite">
-                <h3>Invite someone</h3>
-                <p className="hint">The link carries your key, so guests can check it is really you hosting.</p>
-                {live.invite
-                  ? <div className="row"><input readOnly value={inviteLink(live.invite)} onFocus={(e) => e.target.select()} aria-label="Invite link" />
-                      <button onClick={() => { navigator.clipboard?.writeText(inviteLink(live.invite)); setCopied(true); setTimeout(() => setCopied(false), 1800) }}><Icon name={copied ? 'check' : 'copy'} size={18} />{copied ? 'Copied' : 'Copy link'}</button></div>
-                  : <p className="hint">Preparing your link…</p>}
-              </div>
+              {live.role === 'host' && (
+                <div className="invite">
+                  <h3>Invite someone</h3>
+                  <p className="hint">The link carries your key, so guests can check it is really you hosting.</p>
+                  {live.invite
+                    ? <div className="row"><input readOnly value={inviteLink(live.invite)} onFocus={(e) => e.target.select()} aria-label="Invite link" />
+                        <button onClick={() => { navigator.clipboard?.writeText(inviteLink(live.invite)); setCopied(true); setTimeout(() => setCopied(false), 1800) }}><Icon name={copied ? 'check' : 'copy'} size={18} />{copied ? 'Copied' : 'Copy link'}</button></div>
+                    : <p className="hint">Preparing your link…</p>}
+                </div>
+              )}
               {me === session.creatorId && <button className="danger" onClick={async () => { if (confirm('Delete this session and its file for everyone?')) { await live.deleteSession(); onLeave() } }}>Delete session for everyone</button>}
               {live.role === 'host' && <p className="hint">You are the host. Keep this tab open so others can join and read. The session is saved in this browser, so you can resume it later.</p>}
             </div>
