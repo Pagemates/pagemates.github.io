@@ -35,18 +35,18 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
   const [open, setOpen] = useState(false) // mobile sheet
   const [inCall, setInCall] = useState(false)
   // Desktop/tablet side panel: collapsed by default so the reader gets the full width; remembered per user.
-  const [panelOpen, setPanelOpen] = useState(() => localStorage.getItem('pagemates.panel') === '1')
+  const [panelOpen, setPanelOpen] = useState(() => localStorage.getItem('readmesh.panel') === '1')
   const [unseen, setUnseen] = useState(0)
-  const setPanel = useCallback((v: boolean) => { localStorage.setItem('pagemates.panel', v ? '1' : '0'); setPanelOpen(v); if (v) setUnseen(0) }, [])
+  const setPanel = useCallback((v: boolean) => { localStorage.setItem('readmesh.panel', v ? '1' : '0'); setPanelOpen(v); if (v) setUnseen(0) }, [])
   const nonce = useRef(0)
   const [copied, setCopied] = useState(false)
   // Reading mode: controls step aside so the document gets the whole screen. Tap the page (touch) or press F.
-  const [immersive, setImmersive] = useState(() => localStorage.getItem('pagemates.immersive') === '1') // remembered per device
+  const [immersive, setImmersive] = useState(() => localStorage.getItem('readmesh.immersive') === '1') // remembered per device
   const [hint, setHint] = useState(false)
   const toggleImmersive = useCallback(() => {
     setImmersive((v) => {
-      localStorage.setItem('pagemates.immersive', v ? '0' : '1')
-      if (!v && !localStorage.getItem('pagemates.hinted')) { localStorage.setItem('pagemates.hinted', '1'); setHint(true); window.setTimeout(() => setHint(false), 4500) }
+      localStorage.setItem('readmesh.immersive', v ? '0' : '1')
+      if (!v && !localStorage.getItem('readmesh.hinted')) { localStorage.setItem('readmesh.hinted', '1'); setHint(true); window.setTimeout(() => setHint(false), 4500) }
       return !v
     })
   }, [])
@@ -54,7 +54,7 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
     const key = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return
       if (e.key === 'f' || e.key === 'F') toggleImmersive()
-      else if (e.key === 'Escape') { localStorage.setItem('pagemates.immersive', '0'); setImmersive(false) }
+      else if (e.key === 'Escape') { localStorage.setItem('readmesh.immersive', '0'); setImmersive(false) }
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
@@ -116,7 +116,7 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
     <div className="empty state">
       <span className="spinner" aria-hidden="true" />
       <h2>{live.note || 'Connecting…'}</h2>
-      <p>Pagemates connects straight to the host's browser, so the host needs to have this session open. This can take up to half a minute.</p>
+      <p>ReadMesh connects straight to the host's browser, so the host needs to have this session open. This can take up to half a minute.</p>
       <button onClick={onLeave}>Back to start</button>
     </div>
   )
@@ -191,7 +191,7 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
             <div className="selbar">
               <span>“{selection.quote.slice(0, 60)}”</span>
               <button onClick={() => { add({ type: 'highlight', location: selection, text: '' }); setSelection(null) }}><Icon name="highlight" size={18} />Highlight</button>
-              <button onClick={() => { localStorage.setItem('pagemates.immersive', '0'); setImmersive(false); setTab('marks'); setOpen(true); setPanel(true) }}><Icon name="remark" size={18} />Remark</button>
+              <button onClick={() => { localStorage.setItem('readmesh.immersive', '0'); setImmersive(false); setTab('marks'); setOpen(true); setPanel(true) }}><Icon name="remark" size={18} />Remark</button>
             </div>
           )}
         </section>
@@ -220,7 +220,7 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
               ? <div className="panel-body"><h3>Talk while you read</h3><p className="hint">Opens a voice and video room just for this session. Your browser will ask for camera and microphone access.</p><button className="primary" onClick={() => setInCall(true)}><Icon name="call" size={18} />Join call</button></div>
               : <>
                   <iframe title="Call" className="call" allow="camera; microphone; display-capture; autoplay; fullscreen"
-                    src={`https://${getCallHost()}/pagemates-${session.code}#userInfo.displayName="${encodeURIComponent(getName() || 'Guest')}"&config.prejoinConfig.enabled=false`} />
+                    src={`https://${getCallHost()}/readmesh-${session.code}#userInfo.displayName="${encodeURIComponent(getName() || 'Guest')}"&config.prejoinConfig.enabled=false`} />
                   <div className="panel-body"><button onClick={() => setInCall(false)}>Leave call</button></div>
                 </>}
           </div>

@@ -15,8 +15,8 @@ const MAX_CANVAS_PIXELS = 16e6 // iOS Safari refuses canvases larger than ~16.7M
 const clamp = (z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z))
 
 // Zoom is personal and stays on this device: it is relative to the fitted page, never shared with the group.
-const readZoom = () => { const z = Number(localStorage.getItem('pagemates.zoom')); return z >= MIN_ZOOM && z <= MAX_ZOOM ? z : 1 }
-const readFit = (): 'width' | 'page' => (localStorage.getItem('pagemates.fit') === 'page' ? 'page' : 'width')
+const readZoom = () => { const z = Number(localStorage.getItem('readmesh.zoom')); return z >= MIN_ZOOM && z <= MAX_ZOOM ? z : 1 }
+const readFit = (): 'width' | 'page' => (localStorage.getItem('readmesh.fit') === 'page' ? 'page' : 'width')
 
 export default function PdfReader({ data, marks, colorOf, target, onPage, onSelect, onTap }: ReaderProps) {
   const [doc, setDoc] = useState<pdfjs.PDFDocumentProxy | null>(null)
@@ -106,10 +106,10 @@ export default function PdfReader({ data, marks, colorOf, target, onPage, onSele
       const x = cx ?? wr.left + wr.width / 2, y = cy ?? wr.top + wr.height / 2
       anchor.current = { fx: (x - pr.left) / (pr.width || 1), fy: (y - pr.top) / (pr.height || 1), ox: x - wr.left, oy: y - wr.top }
     }
-    localStorage.setItem('pagemates.zoom', String(next))
+    localStorage.setItem('readmesh.zoom', String(next))
     setZoomState(next)
   }, [])
-  const setFit = (f: 'width' | 'page') => { localStorage.setItem('pagemates.fit', f); localStorage.setItem('pagemates.zoom', '1'); anchor.current = null; setFitState(f); setZoomState(1) }
+  const setFit = (f: 'width' | 'page') => { localStorage.setItem('readmesh.fit', f); localStorage.setItem('readmesh.zoom', '1'); anchor.current = null; setFitState(f); setZoomState(1) }
 
   // Pinch and ctrl+wheel: scale the page with CSS while the gesture runs (cheap), then re-render sharply once it ends.
   const beginLive = (cx: number, cy: number) => {
@@ -134,7 +134,7 @@ export default function PdfReader({ data, marks, colorOf, target, onPage, onSele
       const w = wrap.current
       if (w) { const wr = w.getBoundingClientRect(); anchor.current = { fx: l.fx, fy: l.fy, ox: l.cx - wr.left, oy: l.cy - wr.top } }
       const z = clamp(l.z0 * l.ratio)
-      localStorage.setItem('pagemates.zoom', String(z))
+      localStorage.setItem('readmesh.zoom', String(z))
       setZoomState(z)
     }
   }

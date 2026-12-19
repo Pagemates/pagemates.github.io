@@ -1,6 +1,6 @@
 // Device identity and local settings. No accounts: just a stable id and a display name.
-const get = (k: string) => localStorage.getItem('pagemates.' + k)
-const set = (k: string, v: string) => localStorage.setItem('pagemates.' + k, v)
+const get = (k: string) => localStorage.getItem('readmesh.' + k)
+const set = (k: string, v: string) => localStorage.setItem('readmesh.' + k, v)
 
 export function pid(): string {
   let id = get('pid')

@@ -1,14 +1,14 @@
-# Pagemates
+# ReadMesh
 
-> Pagemates is a free web app for reading a PDF or EPUB together, at the same moment, with other people. One person hosts a room and shares a link; everyone reads the same document, marks passages, and replies in the margin. There are no accounts and no analytics, and no Pagemates server stores files, notes or reading activity: the document travels directly from the host's browser to each reader's browser over an encrypted WebRTC peer-to-peer connection.
+> ReadMesh is a free web app for reading a PDF or EPUB together, at the same moment, with other people. One person hosts a room and shares a link; everyone reads the same document, marks passages, and replies in the margin. There are no accounts and no analytics, and no ReadMesh server stores files, notes or reading activity: the document travels directly from the host's browser to each reader's browser over an encrypted WebRTC peer-to-peer connection.
 
 Use cases: book clubs, reviewing a document with a team, teaching a group from one page, reading along with a community.
 
 Important limits: the host's browser is the room, so the host must keep the tab open; the room ends when the host leaves. Peers find each other through public signaling relays and STUN servers, which can see connection metadata (such as IP addresses) but never document contents. The optional Assistant, if the user turns it on, sends selected text to the model provider the user chose (Anthropic, or a local Ollama). The optional Call tab uses Jitsi, so audio and video are not peer-to-peer.
 
-## Using Pagemates
+## Using ReadMesh
 
-- [Open the app](https://pagemates.github.io/): start a session with a PDF or EPUB, or join one with an invite link.
+- [Open the app](https://readmesh.github.io/): start a session with a PDF or EPUB, or join one with an invite link.
 
 ## Features
 
@@ -20,4 +20,4 @@ Important limits: the host's browser is the room, so the host must keep the tab 
 
 ## Optional
 
-- [Source code](https://github.com/Pagemates/pagemates.github.io): the app's open source repository.
+- [Source code](https://github.com/ReadMesh/readmesh.github.io): the app's open source repository.

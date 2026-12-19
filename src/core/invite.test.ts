@@ -7,7 +7,7 @@ describe('parseInvite', () => {
     expect(parseInvite(`abc234~${UID}`)).toEqual({ code: 'ABC234', hostId: UID })
   })
   it('finds the token inside a pasted link', () => {
-    expect(parseInvite(`https://pagemates.github.io/#/s/ABC234~${UID}`)).toEqual({ code: 'ABC234', hostId: UID })
+    expect(parseInvite(`https://readmesh.github.io/#/s/ABC234~${UID}`)).toEqual({ code: 'ABC234', hostId: UID })
   })
   it('accepts a bare code (no host id)', () => {
     expect(parseInvite(' abc234 ')).toEqual({ code: 'ABC234' })

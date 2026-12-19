@@ -14,7 +14,7 @@ export const EPUB_COLORS: Record<Theme, { bg: string; fg: string }> = {
   sepia: { bg: '#f1e8d3', fg: '#3b2f1e' },
 }
 
-const KEY = 'pagemates.theme'
+const KEY = 'readmesh.theme'
 const dark = () => window.matchMedia('(prefers-color-scheme: dark)')
 
 export function getThemePref(): ThemePref {
@@ -29,7 +29,7 @@ export function applyTheme(p: ThemePref = getThemePref()) {
 export function setThemePref(p: ThemePref) {
   localStorage.setItem(KEY, p)
   applyTheme(p)
-  window.dispatchEvent(new Event('pagemates-theme'))
+  window.dispatchEvent(new Event('readmesh-theme'))
 }
 
 /** Current preference and the theme it resolves to (follows the OS when set to System). */
@@ -39,9 +39,9 @@ export function useTheme() {
   useEffect(() => {
     const sync = () => { const p = getThemePref(); setPref(p); setTheme(resolveTheme(p)); applyTheme(p) }
     const mq = dark()
-    window.addEventListener('pagemates-theme', sync)
+    window.addEventListener('readmesh-theme', sync)
     mq.addEventListener('change', sync)
-    return () => { window.removeEventListener('pagemates-theme', sync); mq.removeEventListener('change', sync) }
+    return () => { window.removeEventListener('readmesh-theme', sync); mq.removeEventListener('change', sync) }
   }, [])
   return { pref, theme, cycle: () => setThemePref(THEME_ORDER[(THEME_ORDER.indexOf(pref) + 1) % THEME_ORDER.length]) }
 }

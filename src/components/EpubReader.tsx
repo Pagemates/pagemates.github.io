@@ -6,7 +6,7 @@ import { EPUB_COLORS } from '../theme'
 import Icon from './Icon'
 
 const SIZES = [80, 90, 100, 110, 125, 140, 160, 185, 210] // text size, percent
-const readSize = () => { const n = Number(localStorage.getItem('pagemates.epubSize')); return SIZES.includes(n) ? n : 100 }
+const readSize = () => { const n = Number(localStorage.getItem('readmesh.epubSize')); return SIZES.includes(n) ? n : 100 }
 
 export default function EpubReader({ data, theme, marks, colorOf, target, onPage, onSelect, onTap }: ReaderProps) {
   const host = useRef<HTMLDivElement>(null)
@@ -98,7 +98,7 @@ export default function EpubReader({ data, theme, marks, colorOf, target, onPage
     rend.current?.themes.override('background', c.bg)
   }, [theme])
 
-  const resize = (n: number) => { setSize(n); localStorage.setItem('pagemates.epubSize', String(n)); rend.current?.themes.fontSize(`${n}%`) }
+  const resize = (n: number) => { setSize(n); localStorage.setItem('readmesh.epubSize', String(n)); rend.current?.themes.fontSize(`${n}%`) }
   const step = (d: number) => resize(SIZES[Math.min(SIZES.length - 1, Math.max(0, SIZES.indexOf(size) + d))])
 
   // Draw highlights via epub.js annotations.

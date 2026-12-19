@@ -28,7 +28,7 @@ export default function Home({ onEnter, onSettings, invite = '' }: { onEnter: (c
   return (
     <main className="home">
       <header className="home-bar">
-        <span className="brand"><svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><rect width="64" height="64" rx="14" fill="currentColor" /><path d="M14 14h20a4 4 0 014 4v32l-14-6-14 6V18a4 4 0 014-4z" fill="#E26B9C" /><path d="M30 14h20a4 4 0 014 4v32l-14-6-6 2.6V18a4 4 0 00-4-4z" fill="#2F6FDE" fillOpacity=".92" /></svg>Pagemates</span>
+        <span className="brand"><svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><rect width="64" height="64" rx="14" fill="currentColor" /><path d="M14 14h20a4 4 0 014 4v32l-14-6-14 6V18a4 4 0 014-4z" fill="#E26B9C" /><path d="M30 14h20a4 4 0 014 4v32l-14-6-6 2.6V18a4 4 0 00-4-4z" fill="#2F6FDE" fillOpacity=".92" /></svg>ReadMesh</span>
         <span className="bar-actions">
           <button className="icon-btn" onClick={cycle} aria-label={`Theme: ${THEME_LABEL[pref]}. Click to change`} title={`Theme: ${THEME_LABEL[pref]}`}><Icon name={THEME_ICON[pref]} /></button>
           <button className="icon-btn" onClick={onSettings} aria-label="Settings" title="Settings"><Icon name="settings" /></button>
@@ -71,7 +71,7 @@ export default function Home({ onEnter, onSettings, invite = '' }: { onEnter: (c
           <h2>Join a session</h2>
           <p className="hint">Paste the invite link your host sent you. It includes their key, so you know it is really them.</p>
           <label className="field">Invite link
-            <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://pagemates.github.io/#/s/…" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+            <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://readmesh.github.io/#/s/…" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
           </label>
           <button className="primary" disabled={link.trim().length < 6 || busy} onClick={() => go(() => joinSession(link, name))}>Join session</button>
         </div>

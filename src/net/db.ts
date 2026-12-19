@@ -6,7 +6,7 @@ export interface Saved { code: string; state: HostSession; doc: ArrayBuffer }
 
 const open = () =>
   new Promise<IDBDatabase>((res, rej) => {
-    const r = indexedDB.open('pagemates', 1)
+    const r = indexedDB.open('readmesh', 1)
     r.onupgradeneeded = () => r.result.createObjectStore('sessions', { keyPath: 'code' })
     r.onsuccess = () => res(r.result)
     r.onerror = () => rej(r.error)

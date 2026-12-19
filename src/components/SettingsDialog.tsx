@@ -57,7 +57,7 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
               </>
             ) : (
               <>
-                <p className="hint">Pagemates talks to the Ollama on this device straight from the browser. Start Ollama with <code>OLLAMA_ORIGINS="*" ollama serve</code> so this page may reach it. Local models can take a minute or more per answer.</p>
+                <p className="hint">ReadMesh talks to the Ollama on this device straight from the browser. Start Ollama with <code>OLLAMA_ORIGINS="*" ollama serve</code> so this page may reach it. Local models can take a minute or more per answer.</p>
                 <label className="field">Ollama address <small>Leave empty for http://localhost:11434</small><input value={ep.baseUrl} onChange={(e) => setEp({ ...ep, baseUrl: e.target.value })} placeholder="http://localhost:11434" inputMode="url" /></label>
                 {models === null ? <p className="hint">Looking for models…</p> : models.length === 0 ? <p className="error">No models found. Check that Ollama is running and was started with OLLAMA_ORIGINS set.</p> : (
                   <label className="field">Model

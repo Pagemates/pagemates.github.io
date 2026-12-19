@@ -8,7 +8,7 @@ import { removeSession, saveSession } from './db'
 import { turnServers } from './ice'
 import { toArrayBuffer } from '../core/bytes'
 
-const APP_ID = 'pagemates.app'
+const APP_ID = 'readmesh.app'
 const HELLO_RETRY_MS = 3000
 
 export interface Conn {

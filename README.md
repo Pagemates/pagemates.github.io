@@ -1,4 +1,4 @@
-# Pagemates
+# ReadMesh
 
 Read a PDF or EPUB together: mark it up, discuss it, ask an Assistant, talk over a call.
 **No server.** The host's browser is the room; everyone else connects to it directly (WebRTC, via [Trystero](https://github.com/dmotz/trystero)). Hosted as a static site on GitHub Pages.
