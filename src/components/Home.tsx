@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { createSession, forgetSession, hostedSessions, joinSession } from '../api'
+import { stripExt, createSession, forgetSession, hostedSessions, joinSession } from '../api'
 import type { Saved } from '../net/db'
 import { getName, setName } from '../identity'
 import { THEME_ICON, THEME_LABEL, useTheme } from '../theme'
@@ -45,8 +45,8 @@ export default function Home({ onEnter, onSettings, invite = '' }: { onEnter: (c
               <button className="primary" disabled={busy} onClick={() => go(() => joinSession(invite, name))}>Join session</button>
             </div>
           )}
-          <h1>Read PDFs and EPUBs together, online.</h1>
-          <p className="lead">Read the same page, together. Open a PDF or EPUB, share a link, and read at the same moment. Mark what matters, reply in the margin, and ask the Assistant when a passage is hard. Nothing is uploaded to a server: the file goes straight from your browser to theirs.</p>
+          <h1>ReadMesh: Be on the Same Page</h1>
+          <p className="lead">Read together. Listen together. Learn together. Open a PDF, EPUB or audiobook, share a link, and read or listen at the same moment. Mark what matters, reply in the margin, and ask the Assistant when a passage is hard. Nothing is uploaded to a server: the file goes straight from your browser to theirs.</p>
           {!invite && <label className="field">Your name
             <input value={name} onChange={(e) => setN(e.target.value)} placeholder="How should others see you?" autoComplete="nickname" />
           </label>}
@@ -61,11 +61,11 @@ export default function Home({ onEnter, onSettings, invite = '' }: { onEnter: (c
           <button className={`drop${file ? ' has' : ''}`} onClick={() => input.current?.click()}
             onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); pick(e.dataTransfer.files[0]) }}>
             <Icon name="doc" size={22} />
-            <span>{file ? file.name : 'Choose a PDF or EPUB'}</span>
+            <span>{file ? file.name : 'Choose a PDF, EPUB or audiobook'}</span>
             <small>{file ? `${(file.size / 1048576).toFixed(1)} MB. Click to change.` : 'or drop it here'}</small>
           </button>
-          <input ref={input} type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" hidden onChange={(e) => pick(e.target.files?.[0])} />
-          <button className="primary" disabled={!file || busy} onClick={() => go(() => createSession(file!, file!.name.replace(/\.(pdf|epub)$/i, ''), name))}>{busy ? 'Creating…' : 'Create session'}</button>
+          <input ref={input} type="file" accept=".pdf,.epub,.mp3,.m4a,.m4b,.aac,.ogg,.oga,.opus,.wav,.flac,application/pdf,application/epub+zip,audio/*" hidden onChange={(e) => pick(e.target.files?.[0])} />
+          <button className="primary" disabled={!file || busy} onClick={() => go(() => createSession(file!, stripExt(file!.name), name))}>{busy ? 'Creating…' : 'Create session'}</button>
         </div>
         <div className="action">
           <h2>Join a session</h2>

@@ -35,6 +35,12 @@ export default function AssistantPanel({ current, onPost, onOpenSettings }: Prop
       <button className="primary" onClick={onOpenSettings}><Icon name="settings" size={18} />Open settings</button>
     </div>
   )
+  if (current?.loc.kind === 'audio') return (
+    <div className="panel-body">
+      <h3>The Assistant needs text</h3>
+      <p className="hint">Audiobooks have no text to read yet, so the Assistant is not available here. Transcript support is planned. Use bookmarks and remarks to save moments.</p>
+    </div>
+  )
   return (
     <div className="panel-body">
       <p className="hint">The Assistant reads only the page you are on: <b>{current?.loc.label ?? 'none yet'}</b>. Model: <b>{ep.provider === 'ollama' ? `Ollama ${ep.model}` : ep.model || 'claude-sonnet-5-5'}</b>.</p>

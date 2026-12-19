@@ -17,6 +17,7 @@ const ICON: Record<Mark['type'], string> = { bookmark: 'bookmark', highlight: 'h
 function order(m: Mark): [number, number] {
   const l = m.location
   if (l.kind === 'pdf') return [l.page ?? 0, m.createdAt]
+  if (l.kind === 'audio') return [l.time ?? 0, m.createdAt]
   const spine = l.cfi?.match(/^epubcfi\(\/\d+\/(\d+)/)?.[1]
   return [Number(spine ?? 0), m.createdAt]
 }
@@ -60,7 +61,7 @@ export default function ReviewPanel({ marks, people, myId, onJump, onDiscussed }
       <ul className="marks">
         {shown.length === 0 && <li className="empty-small">{show === 'todo' ? 'Nothing left to discuss. New shared marks will appear here.' : 'No marks here yet.'}</li>}
         {shown.map((m) => {
-          const group = m.location.kind === 'pdf' ? `Page ${m.location.page}` : m.location.chapter ?? m.location.label
+          const group = m.location.kind === 'pdf' ? `Page ${m.location.page}` : m.location.kind === 'audio' ? `Around ${shortLoc(m.location)}` : m.location.chapter ?? m.location.label
           const head = group !== lastGroup ? <li key={`g-${m.id}`} className="group">{group}</li> : null
           lastGroup = group
           const color = people.get(m.authorId)?.color ?? '#888'

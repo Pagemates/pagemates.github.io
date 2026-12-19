@@ -1,8 +1,10 @@
 export type MarkType = 'bookmark' | 'highlight' | 'remark' | 'summary'
 
 export interface Location {
-  kind: 'pdf' | 'epub'
+  kind: 'pdf' | 'epub' | 'audio'
   page?: number // pdf
+  time?: number // audio: seconds from the start
+  playing?: boolean // audio: whether playback is running (shared only while presenting)
   cfi?: string // epub
   label: string
   chapter?: string // epub: chapter title, for position metadata
@@ -33,7 +35,7 @@ export interface SessionInfo {
   code: string
   title: string
   docName: string
-  docType: 'pdf' | 'epub'
+  docType: 'pdf' | 'epub' | 'audio'
   creatorId: string
   presenterId: string | null
   presenterLoc: Location | null
@@ -47,6 +49,7 @@ export interface Target { loc: Location; nonce: number }
 
 export interface ReaderProps {
   data: ArrayBuffer
+  docName?: string // file name, used to tell audio formats apart
   theme: 'light' | 'dark' | 'sepia'
   marks: Mark[] // marks to draw (highlights); readers ignore other types
   colorOf: (m: Mark) => string

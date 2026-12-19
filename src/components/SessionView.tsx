@@ -13,6 +13,7 @@ import Icon from './Icon'
 
 const PdfReader = lazy(() => import('./PdfReader'))
 const EpubReader = lazy(() => import('./EpubReader'))
+const AudioReader = lazy(() => import('./AudioReader'))
 
 type Tab = 'marks' | 'review' | 'assistant' | 'call' | 'people'
 const TABS: { id: Tab; icon: string; label: string }[] = [
@@ -101,7 +102,7 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
 
   const add: React.ComponentProps<typeof MarksPanel>['onAdd'] = (m) => live.send({ t: 'mark.add', mark: m })
   const readerProps = data && session && {
-    data, theme, marks, colorOf, target, onPage, onSelect: setSelection, onTap: toggleImmersive,
+    data, docName: session.docName, theme, marks, colorOf, target, onPage, onSelect: setSelection, onTap: toggleImmersive,
   }
   const pick = (t: Tab) => { if (open && tab === t) setOpen(false); else { setTab(t); setOpen(true) } }
 
@@ -184,7 +185,7 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
             )}
           {docErr ? <div className="empty">{docErr}</div> : !readerProps ? <div className="empty state"><span className="spinner" aria-hidden="true" /><p>{live.role === 'guest' ? 'Receiving the document from the host…' : 'Opening the document…'}</p></div> : (
             <Suspense fallback={<div className="empty">Loading reader…</div>}>
-              {session.docType === 'pdf' ? <PdfReader {...readerProps} /> : <EpubReader {...readerProps} />}
+              {session.docType === 'pdf' ? <PdfReader {...readerProps} /> : session.docType === 'audio' ? <AudioReader {...readerProps} /> : <EpubReader {...readerProps} />}
             </Suspense>
           )}
           {selection?.quote && (

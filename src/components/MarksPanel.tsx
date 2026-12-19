@@ -33,7 +33,7 @@ export default function MarksPanel(p: Props) {
   const top = p.marks.filter((m) => !m.parentId && (scope === 'all' || sameSpot(m.location, here)))
   const replies = (id: string) => p.marks.filter((m) => m.parentId === id).sort((a, b) => a.createdAt - b.createdAt)
   const who = (m: Mark) => (m.authorKind === 'assistant' ? 'Assistant' : p.people.get(m.authorId)?.label ?? 'Someone')
-  const unit = p.isPdf ? 'page' : 'chapter'
+  const unit = here?.kind === 'audio' ? 'moment' : p.isPdf ? 'page' : 'chapter'
 
   const post = () => {
     if (!here || !text.trim()) return
@@ -72,7 +72,7 @@ export default function MarksPanel(p: Props) {
     <div className="panel-body">
       <div className="quick">
         <button disabled={!here} onClick={() => here && p.onAdd({ type: 'bookmark', location: here, text: '' })}><Icon name="bookmark" size={18} />Bookmark</button>
-        <button disabled={!p.selection} title={p.selection ? '' : `Select text on the ${unit} first`} aria-label="Highlight selection" onClick={() => p.selection && p.onAdd({ type: 'highlight', location: p.selection, text: '' })}><Icon name="highlight" size={18} />Highlight</button>
+        <button disabled={!p.selection} title={p.selection ? '' : here?.kind === 'audio' ? 'Highlights need text: use bookmarks and remarks for audio' : `Select text on the ${unit} first`} aria-label="Highlight selection" onClick={() => p.selection && p.onAdd({ type: 'highlight', location: p.selection, text: '' })}><Icon name="highlight" size={18} />Highlight</button>
       </div>
       {p.selection?.quote && <blockquote className="sel">{p.selection.quote.slice(0, 140)}</blockquote>}
       <div className="composer">

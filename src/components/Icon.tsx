@@ -1,6 +1,11 @@
 // One consistent line-icon set (24px grid, 1.75 stroke) instead of emoji, which render differently per platform.
 const P: Record<string, string> = {
   back: 'M15 5l-7 7 7 7',
+  play: 'M8 5l11 7-11 7z',
+  pause: 'M8 5v14M16 5v14',
+  back15: 'M4 12a8 8 0 108-8H8M8 1l-3 3 3 3M9 10v5M12 10h3.5M12 10v2.5h2a1.25 1.25 0 010 2.5h-2',
+  fwd15: 'M20 12a8 8 0 11-8-8h4M16 1l3 3-3 3M9 10v5M12 10h3.5M12 10v2.5h2a1.25 1.25 0 010 2.5h-2',
+  headphones: 'M4 15v-3a8 8 0 0116 0v3M4 15a2 2 0 012-2h1v6H6a2 2 0 01-2-2zM20 15a2 2 0 00-2-2h-1v6h1a2 2 0 002-2z',
   settings: 'M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM19.4 13a7.6 7.6 0 000-2l2-1.5-2-3.4-2.3.9a7.7 7.7 0 00-1.7-1L15 3.5h-4l-.4 2.5a7.7 7.7 0 00-1.7 1l-2.3-.9-2 3.4 2 1.5a7.6 7.6 0 000 2l-2 1.5 2 3.4 2.3-.9a7.7 7.7 0 001.7 1l.4 2.5h4l.4-2.5a7.7 7.7 0 001.7-1l2.3.9 2-3.4z',
   bookmark: 'M7 4h10v16l-5-3.5L7 20z',
   highlight: 'M4 20h6M14.5 4.5l5 5L10 19l-5 1 1-5zM12 7l5 5',

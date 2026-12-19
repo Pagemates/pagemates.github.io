@@ -38,8 +38,8 @@ export function handle(s: HostSession, pid: string, msg: Any): Out[] {
       s.positions[pid] = meta
       const out = [toAll({ t: 'positions', positions: s.positions })]
       if (s.presenterId === pid) {
-        s.presenterLoc = msg.loc
-        out.push(toAll({ t: 'presenterLoc', loc: msg.loc }))
+        s.presenterLoc = M.cleanLoc(msg.loc)
+        out.push(toAll({ t: 'presenterLoc', loc: s.presenterLoc }))
       }
       return out
     }
@@ -50,7 +50,7 @@ export function handle(s: HostSession, pid: string, msg: Any): Out[] {
       return [toAll({ t: 'presenter', presenterId: null, loc: null })]
     case 'present': // free take-over
       s.presenterId = pid
-      s.presenterLoc = msg.loc || s.presenterLoc
+      s.presenterLoc = M.cleanLoc(msg.loc) || s.presenterLoc
       return [toAll({ t: 'presenter', presenterId: pid, loc: s.presenterLoc })]
     case 'session.delete': // only the creator may end the session for everyone
       if (pid !== s.creatorId) throw new Error('only the creator can delete')

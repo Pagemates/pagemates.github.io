@@ -18,7 +18,7 @@ export function buildMark(input: MarkInput | undefined, authorId: string, author
   if (!input || !TYPES.includes(input.type as MarkType)) throw new Error('bad mark type')
   const type = input.type as MarkType
   const loc = input.location
-  if (!loc || (loc.kind !== 'pdf' && loc.kind !== 'epub')) throw new Error('bad location')
+  if (!loc || (loc.kind !== 'pdf' && loc.kind !== 'epub' && loc.kind !== 'audio')) throw new Error('bad location')
   const text = String(input.text ?? '').slice(0, 20000)
   if ((type === 'remark' || type === 'summary') && !text.trim()) throw new Error('text required')
   return {
@@ -28,6 +28,7 @@ export function buildMark(input: MarkInput | undefined, authorId: string, author
       kind: loc.kind,
       page: loc.page,
       cfi: loc.cfi,
+      time: Number.isFinite(loc.time) ? Math.max(0, Math.min(loc.time as number, 1e6)) : undefined,
       label: String(loc.label ?? '').slice(0, 120),
       quote: loc.quote ? String(loc.quote).slice(0, 2000) : undefined,
     },
@@ -65,6 +66,20 @@ export function setDiscussed(m: Mark, value: unknown) {
   if (m.visibility !== 'shared') throw new Error('only shared marks can be discussed')
   m.discussed = !!value
   return m
+}
+
+/** Keep only known, well-formed fields of a location a participant sends (the Presenter's location is shown to everyone). */
+export function cleanLoc(loc: Partial<Location> | null | undefined): Location | null {
+  if (!loc || (loc.kind !== 'pdf' && loc.kind !== 'epub' && loc.kind !== 'audio')) return null
+  return {
+    kind: loc.kind,
+    page: Number.isFinite(loc.page) ? loc.page : undefined,
+    cfi: typeof loc.cfi === 'string' ? loc.cfi.slice(0, 500) : undefined,
+    time: Number.isFinite(loc.time) ? Math.max(0, Math.min(loc.time as number, 1e6)) : undefined,
+    playing: typeof loc.playing === 'boolean' ? loc.playing : undefined,
+    label: String(loc.label ?? '').slice(0, 120),
+    chapter: loc.chapter ? String(loc.chapter).slice(0, 120) : undefined,
+  }
 }
 
 /** Position metadata only: what others may see about where someone is reading. */
