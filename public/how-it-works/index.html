@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>How ReadMesh Works: Peer-to-Peer Reading Rooms</title>
-<meta name="description" content="ReadMesh turns your browser into a private reading room. Open a PDF or EPUB, share a link, and read together over an encrypted peer-to-peer connection. No accounts, no analytics." />
+<meta name="description" content="ReadMesh turns your browser into a private reading room. Open a PDF, EPUB or audiobook, share a link and read together over an encrypted peer-to-peer connection. No accounts, no analytics." />
 <link rel="canonical" href="https://readmesh.github.io/how-it-works/" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <meta name="theme-color" content="#241B3D" />
@@ -13,25 +13,42 @@
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="ReadMesh" />
 <meta property="og:title" content="How ReadMesh Works: Peer-to-Peer Reading Rooms" />
-<meta property="og:description" content="ReadMesh turns your browser into a private reading room. Open a PDF or EPUB, share a link, and read together over an encrypted peer-to-peer connection. No accounts, no analytics." />
+<meta property="og:description" content="ReadMesh turns your browser into a private reading room. Open a PDF, EPUB or audiobook, share a link and read together over an encrypted peer-to-peer connection. No accounts, no analytics." />
 <meta property="og:url" content="https://readmesh.github.io/how-it-works/" />
 <meta property="og:image" content="https://readmesh.github.io/og-image.png" />
 <meta name="twitter:card" content="summary_large_image" />
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ReadMesh", "item": "https://readmesh.github.io/"}, {"@type": "ListItem", "position": 2, "name": "How ReadMesh works", "item": "https://readmesh.github.io/how-it-works/"}]}</script>
+<meta name="twitter:title" content="How ReadMesh Works: Peer-to-Peer Reading Rooms" />
+<meta name="twitter:description" content="ReadMesh turns your browser into a private reading room. Open a PDF, EPUB or audiobook, share a link and read together over an encrypted peer-to-peer connection. No accounts, no analytics." />
+<meta name="twitter:image" content="https://readmesh.github.io/og-image.png" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ReadMesh","item":"https://readmesh.github.io/"},{"@type":"ListItem","position":2,"name":"How ReadMesh works","item":"https://readmesh.github.io/how-it-works/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"How ReadMesh Works: Peer-to-Peer Reading Rooms","url":"https://readmesh.github.io/how-it-works/","description":"ReadMesh turns your browser into a private reading room. Open a PDF, EPUB or audiobook, share a link and read together over an encrypted peer-to-peer connection. No accounts, no analytics.","isPartOf":{"@type":"WebSite","name":"ReadMesh","url":"https://readmesh.github.io/"}}</script>
 </head>
 <body>
-<header class="site"><a class="brand" href="/">ReadMesh</a><nav aria-label="Main"><a href="/">Open the app</a><a href="/how-it-works/" aria-current="page">How it works</a><a href="/read-pdf-together/">Read a PDF together</a><a href="/online-book-club/">Book clubs</a><a href="/review-documents-together/">Review documents</a><a href="/teach-a-group/">Teaching</a><a href="/privacy/">Privacy</a><a href="/faq/">FAQ</a></nav></header>
-<main>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><a class="brand" href="/">ReadMesh</a><nav aria-label="Main"><a href="/">Open the app</a><a href="/features/">Features</a><a href="/how-it-works/" aria-current="page">How it works</a><a href="/privacy/">Privacy</a><a href="/about/">About</a><a href="/faq/">FAQ</a></nav></header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">ReadMesh</a></li><li aria-current="page">How ReadMesh works</li></ol></nav>
 <h1>How ReadMesh works</h1>
 <p class="lead">A reading room that lives in your browser, with no server in the middle.</p>
-<h2>1. Open a document</h2><p>Choose a PDF or EPUB on your device and start a session. Your browser becomes the room: it keeps the document, the marks and the list of readers.</p>
-<h2>2. Share the invite link</h2><p>Send the link to the people you want to read with. The link carries your browser's cryptographic identity, so guests only ever join your real room and not an impostor's.</p>
-<h2>3. Read at the same moment</h2><p>Guests receive the file straight from your browser over an encrypted WebRTC peer-to-peer connection. Read at your own pace, follow another reader, or present so the whole room moves with you.</p>
-<h2>4. Mark and discuss</h2><p>Add bookmarks, highlight text and leave remarks in the margin. Remarks can be shared with the room or kept private. The review list gathers everyone's marks in one place.</p>
-<h2>What this means for you</h2><ul><li>No account to create and no sign-in.</li><li>No analytics and no database of your reading.</li><li>The host keeps the tab open; the room ends when the host leaves.</li></ul>
-<p>Want the details on what is and is not private? Read the <a href="/privacy/">privacy page</a>.</p>
-<p class="cta"><a class="btn" href="/">Start reading together</a></p>
+<figure><img src="/img/home.jpg" width="1280" height="800" alt="The ReadMesh home page where a session is started" fetchpriority="high" decoding="async" /><figcaption>The ReadMesh home page where a session is started</figcaption></figure>
+<h2>1. Open a document</h2><p>Choose a PDF, EPUB or audio file and start a Reading Room. Your browser becomes the room: it keeps the file, the marks and the list of readers.</p>
+<h2>2. Share the invite link</h2><p>The link carries your browser's cryptographic key, so guests only join your real room and not an impostor's.</p>
+<h2>3. Read or listen at the same moment</h2><p>Guests receive the file straight from your browser over an encrypted WebRTC peer-to-peer connection, then read at their own pace, follow, or let the host present.</p>
+<h2>4. Mark and discuss</h2><p>Add bookmarks, highlights and remarks. Share them with the room or keep them private.</p>
+<h2>How peers find each other</h2>
+<p>Browsers need a way to introduce themselves. ReadMesh uses public signaling relays (Nostr) and STUN servers for that. They can see connection details such as IP addresses and the room identifier, but never your documents or notes. If a network blocks direct connections, an optional TURN relay can carry the encrypted traffic.</p>
+<h2>What this means for you</h2>
+<ul><li>No account and no sign-in.</li><li>No analytics and no database of your reading.</li><li>The host keeps the tab open. The room ends when the host leaves.</li></ul>
+<p>The exact list of what is and is not private is on the <a href="/privacy/">privacy page</a>.</p>
+<aside class="related" aria-labelledby="rel"><h2 id="rel">Keep exploring</h2><ul><li><a href="/collaborative-reading/">Collaborative reading</a></li><li><a href="/features/">ReadMesh features</a></li><li><a href="/privacy/">Privacy: what ReadMesh does and does not see</a></li></ul></aside>
+<p class="cta"><a class="btn" href="/">Start a Reading Room</a> <a class="btn ghost" href="/features/">See all features</a></p>
 </main>
-<footer class="site"><p>ReadMesh: read PDFs and EPUBs together, privately, in your browser. No accounts, no analytics.</p></footer>
+<footer class="site">
+<div class="cols">
+<div><h2>Guides</h2><ul><li><a href="/pdf-reader/">PDF reading</a></li><li><a href="/epub-reader/">EPUB reading</a></li><li><a href="/audiobook-player/">Audiobook playback</a></li><li><a href="/collaborative-reading/">Collaborative reading</a></li><li><a href="/synchronized-listening/">Synchronized listening</a></li><li><a href="/annotations/">Annotations</a></li><li><a href="/ai-reading-assistant/">AI reading</a></li><li><a href="/book-clubs/">Book clubs</a></li><li><a href="/study-groups/">Study groups</a></li></ul></div>
+<div><h2>ReadMesh</h2><ul><li><a href="/features/">ReadMesh features</a></li><li><a href="/how-it-works/">How ReadMesh works</a></li><li><a href="/about/">About</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy/">Privacy: what ReadMesh does and does not see</a></li><li><a href="/faq/">Frequently asked questions</a></li><li><a href="/">Open the app</a></li><li><a href="https://github.com/ReadMesh/readmesh.github.io" rel="noopener">Source code</a></li></ul></div>
+</div>
+<p class="fine">ReadMesh: collaborative reading &amp; listening platform. Read together. Listen together. Learn together. No accounts, no analytics.</p>
+</footer>
 </body>
 </html>

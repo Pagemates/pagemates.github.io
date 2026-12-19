@@ -373,6 +373,9 @@ blockquote.sel { display: block; padding: 8px 12px; border-left: 3px solid var(-
 .ways span { color: var(--muted); font-size: 14.5px; line-height: 1.5; }
 .explain { max-width: 62ch; color: var(--ink-2); }
 .explain a { color: var(--accent); }
+.hero-copy > p > a { color: var(--accent); }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 6px; }
+.hero-copy .field { margin-top: 18px; }
 .home-foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); }
 .home-foot nav { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14.5px; }
 .home-foot a { color: var(--muted); }

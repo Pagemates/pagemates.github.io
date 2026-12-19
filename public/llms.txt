@@ -1,33 +1,31 @@
 # ReadMesh
 
-> ReadMesh is a free web app for reading a PDF or EPUB together, at the same moment, with other people. One person hosts a room and shares a link; everyone reads the same document, marks passages, and replies in the margin. There are no accounts and no analytics, and no ReadMesh server stores files, notes or reading activity: the document travels directly from the host's browser to each reader's browser over an encrypted WebRTC peer-to-peer connection.
+> ReadMesh (product: ReadMesh Collaborator) is a free collaborative reading & listening platform for reading PDFs and EPUBs and listening to audiobooks together, at the same moment, with other people. One person hosts a room and shares a link; everyone reads or listens together, marks passages and replies in the margin. There are no accounts and no analytics, and no ReadMesh server stores files, notes or reading activity: the file travels directly from the host's browser to each guest's browser over an encrypted WebRTC peer-to-peer connection.
 
-Use cases: book clubs, reviewing a document with a team, teaching a group from one page, reading along with a community.
+Important limits: the host's browser is the room, so the host must keep the tab open and the room ends when the host leaves. Peers find each other through public signaling relays and STUN servers, which can see connection metadata such as IP addresses but never contents. The optional AI Assistant (PDF and EPUB only) sends the current page's text to the provider the user chose (Anthropic with their own key, or a local Ollama). The optional Call tab uses Jitsi, so audio and video are not peer-to-peer. Files are limited to 100 MB.
 
-Important limits: the host's browser is the room, so the host must keep the tab open; the room ends when the host leaves. Peers find each other through public signaling relays and STUN servers, which can see connection metadata (such as IP addresses) but never document contents. The optional Assistant, if the user turns it on, sends selected text to the model provider the user chose (Anthropic, or a local Ollama). The optional Call tab uses Jitsi, so audio and video are not peer-to-peer.
+## Product
 
-## Using ReadMesh
-
-- [Open the app](https://readmesh.github.io/): start a session with a PDF or EPUB, or join one with an invite link.
+- [Open the app](https://readmesh.github.io/): start a Reading Room or join one with an invite link.
+- [ReadMesh features](https://readmesh.github.io/features/): What you can use today, and what is still on the way.
+- [How ReadMesh works](https://readmesh.github.io/how-it-works/): A reading room that lives in your browser, with no server in the middle.
+- [About ReadMesh](https://readmesh.github.io/about/): Read together. Listen together. Learn together.
+- [Contact ReadMesh](https://readmesh.github.io/contact/): Questions, bugs and ideas are all welcome.
+- [Privacy: what ReadMesh does and does not see](https://readmesh.github.io/privacy/): Plain facts, including the limits.
+- [Frequently asked questions](https://readmesh.github.io/faq/): Short answers about reading and listening together with ReadMesh.
 
 ## Guides
 
-- [How ReadMesh works](https://readmesh.github.io/how-it-works/): peer-to-peer reading rooms explained.
-- [Read a PDF together online](https://readmesh.github.io/read-pdf-together/)
-- [Run an online book club](https://readmesh.github.io/online-book-club/)
-- [Review a document together, privately](https://readmesh.github.io/review-documents-together/)
-- [Teach a group from one shared page](https://readmesh.github.io/teach-a-group/)
-- [Privacy: what is and is not private](https://readmesh.github.io/privacy/)
-- [FAQ](https://readmesh.github.io/faq/)
-
-## Features
-
-- Reading modes: read at your own pace, follow another reader, or let the host present to the whole room.
-- Marks: bookmarks, highlights on selected text, and margin remarks, optionally private to the author.
-- Review: a combined list of everyone's marks across the document.
-- Reading controls: zoom, pinch, fit-width or fit-page for PDF; text size for EPUB; a reading mode that hides the controls.
-- Host verification: invite links carry the host's cryptographic identity, so a guest only joins the real host's room.
+- [PDF reading](https://readmesh.github.io/pdf-reader/): Read a PDF together on the same page, with zoom and pinch for any screen.
+- [EPUB reading](https://readmesh.github.io/epub-reader/): Read an EPUB book together with adjustable text size and shared margin notes.
+- [Audiobook playback](https://readmesh.github.io/audiobook-player/): Play an audiobook with speed control, bookmarks and progress that is remembered.
+- [Collaborative reading](https://readmesh.github.io/collaborative-reading/): Open a reading room, share a link and read at the same moment.
+- [Synchronized listening](https://readmesh.github.io/synchronized-listening/): Press play together: followers stay in step with the presenter.
+- [Annotations](https://readmesh.github.io/annotations/): Highlights, bookmarks and margin remarks that everyone in the room can see.
+- [AI reading](https://readmesh.github.io/ai-reading-assistant/): An optional Assistant that summarizes and explains the page you are on.
+- [Book clubs](https://readmesh.github.io/book-clubs/): Same chapter, same moment, with margin notes the whole club sees.
+- [Study groups](https://readmesh.github.io/study-groups/): Annotate a shared reading, discuss it, and review every note afterwards.
 
 ## Optional
 
-- [Source code](https://github.com/ReadMesh/readmesh.github.io): the app's open source repository.
+- [Source code](https://github.com/ReadMesh/readmesh.github.io): the open source repository.

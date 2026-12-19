@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Privacy: What ReadMesh Does and Does Not See</title>
-<meta name="description" content="ReadMesh has no accounts, no analytics and no server that stores your files, notes or reading. Here is exactly what stays private and what connection helpers can see." />
+<meta name="description" content="ReadMesh has no accounts, no analytics and no server that stores your files, notes or reading. Here is exactly what stays private, what connection helpers can see, and what the optional AI sends." />
 <link rel="canonical" href="https://readmesh.github.io/privacy/" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <meta name="theme-color" content="#241B3D" />
@@ -13,25 +13,50 @@
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="ReadMesh" />
 <meta property="og:title" content="Privacy: What ReadMesh Does and Does Not See" />
-<meta property="og:description" content="ReadMesh has no accounts, no analytics and no server that stores your files, notes or reading. Here is exactly what stays private and what connection helpers can see." />
+<meta property="og:description" content="ReadMesh has no accounts, no analytics and no server that stores your files, notes or reading. Here is exactly what stays private, what connection helpers can see, and what the optional AI sends." />
 <meta property="og:url" content="https://readmesh.github.io/privacy/" />
 <meta property="og:image" content="https://readmesh.github.io/og-image.png" />
 <meta name="twitter:card" content="summary_large_image" />
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "ReadMesh", "item": "https://readmesh.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Privacy: what ReadMesh does and does not see", "item": "https://readmesh.github.io/privacy/"}]}</script>
+<meta name="twitter:title" content="Privacy: What ReadMesh Does and Does Not See" />
+<meta name="twitter:description" content="ReadMesh has no accounts, no analytics and no server that stores your files, notes or reading. Here is exactly what stays private, what connection helpers can see, and what the optional AI sends." />
+<meta name="twitter:image" content="https://readmesh.github.io/og-image.png" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ReadMesh","item":"https://readmesh.github.io/"},{"@type":"ListItem","position":2,"name":"Privacy: what ReadMesh does and does not see","item":"https://readmesh.github.io/privacy/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Privacy: What ReadMesh Does and Does Not See","url":"https://readmesh.github.io/privacy/","description":"ReadMesh has no accounts, no analytics and no server that stores your files, notes or reading. Here is exactly what stays private, what connection helpers can see, and what the optional AI sends.","isPartOf":{"@type":"WebSite","name":"ReadMesh","url":"https://readmesh.github.io/"}}</script>
 </head>
 <body>
-<header class="site"><a class="brand" href="/">ReadMesh</a><nav aria-label="Main"><a href="/">Open the app</a><a href="/how-it-works/">How it works</a><a href="/read-pdf-together/">Read a PDF together</a><a href="/online-book-club/">Book clubs</a><a href="/review-documents-together/">Review documents</a><a href="/teach-a-group/">Teaching</a><a href="/privacy/" aria-current="page">Privacy</a><a href="/faq/">FAQ</a></nav></header>
-<main>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><a class="brand" href="/">ReadMesh</a><nav aria-label="Main"><a href="/">Open the app</a><a href="/features/">Features</a><a href="/how-it-works/">How it works</a><a href="/privacy/" aria-current="page">Privacy</a><a href="/about/">About</a><a href="/faq/">FAQ</a></nav></header>
+<main id="main">
+<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">ReadMesh</a></li><li aria-current="page">Privacy: what ReadMesh does and does not see</li></ol></nav>
 <h1>Privacy: what ReadMesh does and does not see</h1>
 <p class="lead">Plain facts, including the limits.</p>
-<h2>What ReadMesh does not do</h2><ul><li>No accounts or sign-in.</li><li>No analytics or tracking scripts.</li><li>No server that receives or stores your documents, marks or reading activity.</li></ul>
-<h2>How your document travels</h2><p>The host's browser sends the file directly to each reader's browser over an encrypted WebRTC peer-to-peer connection. The host keeps session data in their own browser storage.</p>
-<h2>What connection helpers can see</h2><p>For browsers to find each other, ReadMesh uses public signaling relays and STUN servers. They can see connection metadata such as IP addresses and the room identifier. They cannot read your documents or notes. If a network blocks direct connections, an optional TURN relay can carry the traffic, still encrypted end to end between the readers.</p>
-<h2>Optional features that involve third parties</h2><ul><li><b>Assistant:</b> off until you turn it on. If you use it, the text you ask about goes to the model provider you choose (Anthropic, or Ollama running on your own device).</li><li><b>Call:</b> uses Jitsi, so audio and video go through Jitsi, not the peer-to-peer link.</li></ul>
-<h2>Fonts and hosting</h2><p>Fonts are served from the site itself. The site is hosted on GitHub Pages, which, like any web host, can see ordinary request logs for the page itself.</p>
-<p>Questions? See the <a href="/faq/">FAQ</a> or <a href="/how-it-works/">how it works</a>.</p>
-<p class="cta"><a class="btn" href="/">Start reading together</a></p>
+
+<h2>What ReadMesh does not do</h2>
+<ul><li>No accounts or sign-in.</li><li>No analytics or tracking scripts.</li><li>No ReadMesh server that receives or stores your documents, audio, marks or reading activity.</li></ul>
+<h2>How your file travels</h2>
+<p>The host's browser sends the file directly to each guest's browser over an encrypted WebRTC peer-to-peer connection. The host keeps the session in their own browser storage. Settings such as zoom, text size and playback speed stay on your device.</p>
+<h2>What connection helpers can see</h2>
+<p>To find each other, browsers use public signaling relays and STUN servers. They can see connection metadata such as IP addresses and the room identifier. They cannot read documents, audio or notes. If your network blocks direct connections, an optional TURN relay can carry the traffic, still encrypted between the readers.</p>
+<h2>Optional features that involve third parties</h2>
+<ul>
+<li><b>AI Assistant:</b> off until you add a key or choose a model. When you use it, the text of the page you are on and your question go to the provider you chose: Anthropic (directly from your browser, using your own key) or Ollama running on your own device. Nothing is sent unless you press a button. Not available for audio.</li>
+<li><b>Call:</b> uses Jitsi, so voice and video go through Jitsi's servers, not the peer-to-peer link. Only if you start a call.</li>
+</ul>
+<h2>Hosting</h2>
+<p>This website is served by GitHub Pages. Like any web host, GitHub can see ordinary request information for the pages. Fonts are served from this site, not from a third party.</p>
+<h2>Search engines</h2>
+<p>Only the public pages of this site are meant to be indexed. Reading rooms live at addresses that carry a <code>#</code> fragment, which search engines never request, and the app marks room views as not to be indexed. Your documents are never part of the site.</p>
+<h2>Questions</h2>
+<p>See the <a href="/faq/">FAQ</a>, <a href="/how-it-works/">how it works</a> or <a href="/contact/">contact</a>.</p>
+
+<p class="cta"><a class="btn" href="/">Start a Reading Room</a> <a class="btn ghost" href="/features/">See all features</a></p>
 </main>
-<footer class="site"><p>ReadMesh: read PDFs and EPUBs together, privately, in your browser. No accounts, no analytics.</p></footer>
+<footer class="site">
+<div class="cols">
+<div><h2>Guides</h2><ul><li><a href="/pdf-reader/">PDF reading</a></li><li><a href="/epub-reader/">EPUB reading</a></li><li><a href="/audiobook-player/">Audiobook playback</a></li><li><a href="/collaborative-reading/">Collaborative reading</a></li><li><a href="/synchronized-listening/">Synchronized listening</a></li><li><a href="/annotations/">Annotations</a></li><li><a href="/ai-reading-assistant/">AI reading</a></li><li><a href="/book-clubs/">Book clubs</a></li><li><a href="/study-groups/">Study groups</a></li></ul></div>
+<div><h2>ReadMesh</h2><ul><li><a href="/features/">ReadMesh features</a></li><li><a href="/how-it-works/">How ReadMesh works</a></li><li><a href="/about/">About</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy/">Privacy: what ReadMesh does and does not see</a></li><li><a href="/faq/">Frequently asked questions</a></li><li><a href="/">Open the app</a></li><li><a href="https://github.com/ReadMesh/readmesh.github.io" rel="noopener">Source code</a></li></ul></div>
+</div>
+<p class="fine">ReadMesh: collaborative reading &amp; listening platform. Read together. Listen together. Learn together. No accounts, no analytics.</p>
+</footer>
 </body>
 </html>

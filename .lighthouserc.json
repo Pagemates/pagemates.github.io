@@ -1,0 +1,23 @@
+{
+  "ci": {
+    "collect": {
+      "url": [
+        "https://readmesh.github.io/",
+        "https://readmesh.github.io/features/",
+        "https://readmesh.github.io/audiobook-player/",
+        "https://readmesh.github.io/faq/"
+      ],
+      "numberOfRuns": 2,
+      "settings": { "preset": "mobile", "chromeFlags": "--no-sandbox" }
+    },
+    "assert": {
+      "assertions": {
+        "categories:seo": ["error", { "minScore": 1 }],
+        "categories:performance": ["error", { "minScore": 0.9 }],
+        "categories:accessibility": ["warn", { "minScore": 0.95 }],
+        "categories:best-practices": ["warn", { "minScore": 0.95 }]
+      }
+    },
+    "upload": { "target": "temporary-public-storage" }
+  }
+}

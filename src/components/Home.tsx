@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import guides from '../guides.json'
 import { stripExt, createSession, forgetSession, hostedSessions, joinSession } from '../api'
 import type { Saved } from '../net/db'
 import { getName, setName } from '../identity'
@@ -46,7 +47,11 @@ export default function Home({ onEnter, onSettings, invite = '' }: { onEnter: (c
             </div>
           )}
           <h1>ReadMesh: Be on the Same Page</h1>
-          <p className="lead">Read together. Listen together. Learn together. Open a PDF, EPUB or audiobook, share a link, and read or listen at the same moment. Mark what matters, reply in the margin, and ask the Assistant when a passage is hard. Nothing is uploaded to a server: the file goes straight from your browser to theirs.</p>
+          <p className="lead">Read together. Listen together. Learn together. Open a PDF, EPUB or audiobook, share a link, and read or listen at the same moment. Mark what matters and reply in the margin. Nothing is uploaded to a server: the file goes straight from your browser to theirs.</p>
+          <p className="cta-row">
+            <button className="primary" onClick={() => document.getElementById('start')?.scrollIntoView({ behavior: 'smooth' })}>Start a Reading Room</button>
+            <button onClick={() => document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' })}>Explore ReadMesh</button>
+          </p>
           {!invite && <label className="field">Your name
             <input value={name} onChange={(e) => setN(e.target.value)} placeholder="How should others see you?" autoComplete="nickname" />
           </label>}
@@ -54,7 +59,7 @@ export default function Home({ onEnter, onSettings, invite = '' }: { onEnter: (c
         <HeroSheet />
       </section>
 
-      <section className="actions">
+      <section className="actions" id="start">
         <div className="action">
           <h2>Start a session</h2>
           <p className="hint">You host it: keep the tab open while others read. Up to 100 MB.</p>
@@ -65,7 +70,7 @@ export default function Home({ onEnter, onSettings, invite = '' }: { onEnter: (c
             <small>{file ? `${(file.size / 1048576).toFixed(1)} MB. Click to change.` : 'or drop it here'}</small>
           </button>
           <input ref={input} type="file" accept=".pdf,.epub,.mp3,.m4a,.m4b,.aac,.ogg,.oga,.opus,.wav,.flac,application/pdf,application/epub+zip,audio/*" hidden onChange={(e) => pick(e.target.files?.[0])} />
-          <button className="primary" disabled={!file || busy} onClick={() => go(() => createSession(file!, stripExt(file!.name), name))}>{busy ? 'Creating…' : 'Create session'}</button>
+          <button className="primary" disabled={!file || busy} onClick={() => go(() => createSession(file!, stripExt(file!.name), name))}>{busy ? 'Opening…' : 'Create reading room'}</button>
         </div>
         <div className="action">
           <h2>Join a session</h2>
@@ -78,22 +83,6 @@ export default function Home({ onEnter, onSettings, invite = '' }: { onEnter: (c
       </section>
 
       {err && <p className="error banner" role="alert">{err}</p>}
-
-      <section className="explore" aria-labelledby="ways">
-        <h2 id="ways">Ways to read together</h2>
-        <ul className="ways">
-          <li><a href="/read-pdf-together/"><b>Read a PDF together</b><span>One link puts everyone on the same page, with zoom and reading mode for any screen.</span></a></li>
-          <li><a href="/online-book-club/"><b>Run a book club</b><span>Same chapter, same moment, with margin notes the whole group sees.</span></a></li>
-          <li><a href="/review-documents-together/"><b>Review documents</b><span>Go through a contract or paper with your team without uploading it anywhere.</span></a></li>
-          <li><a href="/teach-a-group/"><b>Teach a group</b><span>Present to bring a whole room to the paragraph you are explaining.</span></a></li>
-        </ul>
-        <h2>Private by design</h2>
-        <p className="explain">ReadMesh has no accounts and no analytics, and no ReadMesh server stores your files, notes or reading. Your browser is the room: the document travels directly to your readers over an encrypted peer-to-peer connection. Connection helpers can see network details such as IP addresses, never your documents. <a href="/privacy/">Read exactly what is and is not private</a>.</p>
-      </section>
-
-      <footer className="home-foot">
-        <nav aria-label="Learn more"><a href="/how-it-works/">How it works</a><a href="/privacy/">Privacy</a><a href="/faq/">FAQ</a><a href="https://github.com/ReadMesh/readmesh.github.io" rel="noopener">Source code</a></nav>
-      </footer>
 
       {mine.length > 0 && (
         <section className="mine">
@@ -111,6 +100,21 @@ export default function Home({ onEnter, onSettings, invite = '' }: { onEnter: (c
           </ul>
         </section>
       )}
+
+      <section className="explore" id="explore" aria-labelledby="ways">
+        <h2 id="ways">Read, Listen and Learn Together</h2>
+        <ul className="ways">
+          {guides.map((g) => (
+            <li key={g.slug}><a href={`/${g.slug}/`}><b>{g.name}</b><span>{g.blurb}</span></a></li>
+          ))}
+        </ul>
+        <h2>Private by design</h2>
+        <p className="explain">ReadMesh has no accounts and no analytics, and no ReadMesh server stores your files, notes or reading. Your browser is the room: the document travels directly to your readers over an encrypted peer-to-peer connection. Connection helpers can see network details such as IP addresses, never your documents. <a href="/privacy/">Read exactly what is and is not private</a>.</p>
+      </section>
+
+      <footer className="home-foot">
+        <nav aria-label="Learn more"><a href="/features/">Features</a><a href="/how-it-works/">How it works</a><a href="/privacy/">Privacy</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/faq/">FAQ</a><a href="https://github.com/ReadMesh/readmesh.github.io" rel="noopener">Source code</a></nav>
+      </footer>
     </main>
   )
 }

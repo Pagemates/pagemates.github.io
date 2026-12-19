@@ -1,0 +1,11 @@
+[
+  { "slug": "pdf-reader", "name": "PDF reading", "blurb": "Read a PDF together on the same page, with zoom and pinch for any screen." },
+  { "slug": "epub-reader", "name": "EPUB reading", "blurb": "Read an EPUB book together with adjustable text size and shared margin notes." },
+  { "slug": "audiobook-player", "name": "Audiobook playback", "blurb": "Play an audiobook with speed control, bookmarks and progress that is remembered." },
+  { "slug": "collaborative-reading", "name": "Collaborative reading", "blurb": "Open a reading room, share a link and read at the same moment." },
+  { "slug": "synchronized-listening", "name": "Synchronized listening", "blurb": "Press play together: followers stay in step with the presenter." },
+  { "slug": "annotations", "name": "Annotations", "blurb": "Highlights, bookmarks and margin remarks that everyone in the room can see." },
+  { "slug": "ai-reading-assistant", "name": "AI reading", "blurb": "An optional Assistant that summarizes and explains the page you are on." },
+  { "slug": "book-clubs", "name": "Book clubs", "blurb": "Same chapter, same moment, with margin notes the whole club sees." },
+  { "slug": "study-groups", "name": "Study groups", "blurb": "Annotate a shared reading, discuss it, and review every note afterwards." }
+]

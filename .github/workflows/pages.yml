@@ -26,6 +26,7 @@ jobs:
           VITE_TURN_URLS: ${{ vars.TURN_URLS }}
           VITE_TURN_USERNAME: ${{ secrets.TURN_USERNAME }}
           VITE_TURN_CREDENTIAL: ${{ secrets.TURN_CREDENTIAL }}
+      - run: npm run check # raw-HTML SEO content, unique titles, canonicals, JSON-LD, sitemap and broken internal links
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
