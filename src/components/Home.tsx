@@ -11,6 +11,7 @@ export default function Home({ onEnter, onSettings, invite = '' }: { onEnter: (c
   const [name, setN] = useState(getName())
   const [link, setLink] = useState(invite)
   const [file, setFile] = useState<File | null>(null)
+  const [guard, setGuard] = useState(false) // protected room
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const input = useRef<HTMLInputElement>(null)
@@ -70,7 +71,11 @@ export default function Home({ onEnter, onSettings, invite = '' }: { onEnter: (c
             <small>{file ? `${(file.size / 1048576).toFixed(1)} MB. Click to change.` : 'or drop it here'}</small>
           </button>
           <input ref={input} type="file" accept=".pdf,.epub,.mp3,.m4a,.m4b,.aac,.ogg,.oga,.opus,.wav,.flac,application/pdf,application/epub+zip,audio/*" hidden onChange={(e) => pick(e.target.files?.[0])} />
-          <button className="primary" disabled={!file || busy} onClick={() => go(() => createSession(file!, stripExt(file!.name), name))}>{busy ? 'Opening…' : 'Create reading room'}</button>
+          <label className="check-row" title="Adds each reader's name over the page, hides the page when the window loses focus, and blocks copy and print. It discourages copying; it cannot stop screenshots.">
+            <input type="checkbox" checked={guard} onChange={(e) => setGuard(e.target.checked)} />
+            <span><b>Protected room</b> <small>Watermark, hide on focus loss, no copy or print</small></span>
+          </label>
+          <button className="primary" disabled={!file || busy} onClick={() => go(() => createSession(file!, stripExt(file!.name), name, guard))}>{busy ? 'Opening…' : 'Create reading room'}</button>
         </div>
         <div className="action">
           <h2>Join a session</h2>

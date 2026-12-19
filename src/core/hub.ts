@@ -18,7 +18,7 @@ export function snapshot(s: HostSession, pid: string, online: string[]): Msg {
     t: 'state',
     session: {
       code: s.code, title: s.title, docName: s.docName, docType: s.docType,
-      creatorId: s.creatorId, presenterId: s.presenterId, presenterLoc: s.presenterLoc,
+      creatorId: s.creatorId, presenterId: s.presenterId, presenterLoc: s.presenterLoc, protected: !!s.protected,
     },
     positions: s.positions,
     participants: Object.values(s.participants),
@@ -52,6 +52,10 @@ export function handle(s: HostSession, pid: string, msg: Any): Out[] {
       s.presenterId = pid
       s.presenterLoc = M.cleanLoc(msg.loc) || s.presenterLoc
       return [toAll({ t: 'presenter', presenterId: pid, loc: s.presenterLoc })]
+    case 'protect.set': // only the host switches the protected room on or off, for everyone
+      if (pid !== s.creatorId) throw new Error('only the host can change this')
+      s.protected = !!msg.value
+      return [toAll({ t: 'protect', value: s.protected })]
     case 'session.delete': // only the creator may end the session for everyone
       if (pid !== s.creatorId) throw new Error('only the creator can delete')
       return [toAll({ t: 'deleted' })]

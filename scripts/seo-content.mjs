@@ -33,6 +33,7 @@ export const PAGES = [
 <li><b>Annotations:</b> bookmarks, highlights (PDF and EPUB), and remarks with replies, shared or private, plus a review list. <a href="/annotations/">Annotations</a></li>
 <li><b>AI Assistant (optional):</b> summaries and explanations of the PDF or EPUB page you are on, using your own provider. <a href="/ai-reading-assistant/">AI reading</a></li>
 <li><b>Voice and video call</b> in the room, through Jitsi.</li>
+<li><b>Protected rooms:</b> a host switch that puts each reader's name over the page, hides the page when a window loses focus, and blocks copy, print and save. It discourages copying and cannot stop screenshots or a phone camera. <a href="/privacy/">Details</a></li>
 <li><b>Controlled invites:</b> every invite link is a one-time secret. By default it works for one person and expires after 24 hours, and the host can change both, or cancel open links.</li>
 <li><b>Verified hosts:</b> invite links carry the host's key so guests join the real host.</li>
 </ul>
@@ -253,6 +254,8 @@ export const PAGES = [
 <li><b>AI Assistant:</b> off until you add a key or choose a model. When you use it, the text of the page you are on and your question go to the provider you chose: Anthropic (directly from your browser, using your own key) or Ollama running on your own device. Nothing is sent unless you press a button. Not available for audio.</li>
 <li><b>Call:</b> uses Jitsi, so voice and video go through Jitsi's servers, not the peer-to-peer link. Only if you start a call.</li>
 </ul>
+<h2>Protected rooms: what they do and do not do</h2>
+<p>A host can switch on a protected room. Every reader's browser then puts that reader's name, the room code and the date faintly over the page (so a leaked capture shows who made it), hides the page while the window is not in front, and blocks copy, cut, print, save and the context menu. This <b>discourages</b> copying. A web page cannot detect or stop screenshots, screen recording or a photo of the screen, and every reader's browser holds the full file, so a determined reader can still copy it. Readers see a "Protected" label and a note on what it means.</p>
 <h2>Hosting</h2>
 <p>This website is served by GitHub Pages. Like any web host, GitHub can see ordinary request information for the pages. Fonts are served from this site, not from a third party.</p>
 <h2>Search engines</h2>
@@ -273,6 +276,7 @@ export const PAGES = [
       ['What happens when the host closes the tab?', 'The room ends, because the host\'s browser is the room. Guests can rejoin when the host reopens the session.'],
       ['Can I use ReadMesh on my phone or tablet?', 'Yes. It supports pinch zoom, swipe or edge-tap page turns, a reading mode that hides the controls, and a touch-friendly audio player.'],
       ['Can someone else reuse my invite link?', 'By default no. A link works for one person and expires after 24 hours. The host can allow up to 25 people, choose a shorter time, or cancel open links. People already in the session stay in.'],
+      ['Can ReadMesh stop screenshots?', 'No, and no website can. Browsers give a page no way to detect or block screenshots, screen recording or a phone camera. A host can switch on a protected room, which watermarks each reader\'s name over the page, hides the page when the window loses focus, and blocks copy and print. That discourages copying and helps trace leaks. It does not prevent them.'],
       ['Is ReadMesh free?', 'Yes. It is free to use and open source.'],
       ['Is everything completely anonymous?', 'No. Public signaling relays and STUN servers can see connection details such as IP addresses, though never your documents or notes. The privacy page has the full picture.'],
       ['What does the AI Assistant send, and where?', 'Only after you set it up and press a button, it sends the text of the page you are on and your question to Anthropic (with your own key) or to Ollama on your own computer.'],

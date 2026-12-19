@@ -62,6 +62,7 @@ export function useSession(token: string): LiveSession {
           if (x.op === 'delete') setMarks((p) => p.filter((y) => !x.ids.includes(y.id)))
           else setMarks((p) => (p.some((y) => y.id === x.mark.id) ? p.map((y) => (y.id === x.mark.id ? x.mark : y)) : [...p, x.mark]))
           break
+        case 'protect': setSession((p) => p && { ...p, protected: !!x.value }); break
         case 'invites': setInvites(x.list); break
         case 'denied': setError(x.message); setStatus('closed'); break
         case 'deleted': setError('This session was deleted by its host.'); setStatus('closed'); break

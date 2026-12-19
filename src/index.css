@@ -377,6 +377,16 @@ blockquote.sel { display: block; padding: 8px 12px; border-left: 3px solid var(-
 .invite-new { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
 .invite-new label { display: grid; gap: 4px; font-size: 13.5px; color: var(--muted); }
 .invite .row { flex-wrap: wrap; }
+/* Protected room */
+.watermark { position: absolute; inset: 0; z-index: 8; pointer-events: none; background-repeat: repeat; }
+.shield { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; gap: 6px; text-align: center; padding: 24px; background: color-mix(in srgb, var(--desk) 92%, transparent); -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px); }
+.shield b { font: 600 20px var(--serif); } .shield span { color: var(--muted); }
+.pill.guard { margin-left: 8px; padding: 1px 8px; font: 600 11.5px var(--sans); border-radius: 99px; background: var(--line-2); color: var(--ink-2); vertical-align: middle; }
+.check-row { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0 12px; cursor: pointer; font-size: 14.5px; }
+.check-row input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
+.check-row small { display: block; color: var(--muted); font-size: 13px; line-height: 1.45; margin-top: 2px; }
+.guard-switch { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line-2); }
+@media print { .session.protected { display: none !important; } body:has(.session.protected)::before { content: "Printing is turned off in this protected room."; display: block; padding: 2rem; font: 16px sans-serif; } }
 .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 6px; }
 .hero-copy .field { margin-top: 18px; }
 .home-foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); }

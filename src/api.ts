@@ -16,11 +16,11 @@ export const fmtTime = (sec: number) => {
 }
 
 /** Start a session on this device: this browser becomes the Host and keeps the file. */
-export async function createSession(file: File, title: string, name: string) {
+export async function createSession(file: File, title: string, name: string, protectedRoom = false) {
   const docType = docTypeOf(file.name)
   if (!docType) throw new Error('only PDF, EPUB and audio files (MP3, M4A, M4B, OGG, WAV, FLAC) are supported')
   if (file.size > 100 * 1024 * 1024) throw new Error('file is larger than 100 MB')
-  const s = newSession({ title: title.slice(0, 120), docName: file.name, docType, creator: { id: pid(), name } }, newCode())
+  const s = newSession({ title: title.slice(0, 120), docName: file.name, docType, creator: { id: pid(), name }, protected: protectedRoom }, newCode())
   await saveSession({ code: s.code, state: s, doc: await file.arrayBuffer() })
   return { code: s.code }
 }

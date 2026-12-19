@@ -9,6 +9,7 @@ import AssistantPanel from './AssistantPanel'
 import ReviewPanel from './ReviewPanel'
 import ReadingRail from './ReadingRail'
 import InvitePanel from './InvitePanel'
+import { useProtection, Watermark } from './ProtectedRoom'
 import Icon from './Icon'
 
 const PdfReader = lazy(() => import('./PdfReader'))
@@ -78,6 +79,8 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
   const people = useMemo(() => new Map(participants.map((p) => [p.id, p])), [participants])
   const colorOf = useCallback((m: Mark) => people.get(m.authorId)?.color ?? '#ffd54a', [people])
   const isPresenter = session?.presenterId === me
+  const guarded = !!session?.protected
+  const shielded = useProtection(guarded)
   const presenter = session?.presenterId ? people.get(session.presenterId) : undefined
 
   const total = Number((current?.loc.label ?? '').match(/of (\d+)/)?.[1]) || null // page count, known once the PDF is open
@@ -101,7 +104,7 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
 
   const add: React.ComponentProps<typeof MarksPanel>['onAdd'] = (m) => live.send({ t: 'mark.add', mark: m })
   const readerProps = data && session && {
-    data, docName: session.docName, theme, marks, colorOf, target, onPage, onSelect: setSelection, onTap: toggleImmersive,
+    data, docName: session.docName, protect: guarded, theme, marks, colorOf, target, onPage, onSelect: setSelection, onTap: toggleImmersive,
   }
   const pick = (t: Tab) => { if (open && tab === t) setOpen(false); else { setTab(t); setOpen(true) } }
 
@@ -122,11 +125,11 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
   )
 
   return (
-    <div className={`session${immersive ? ' immersive' : ''}`}>
+    <div className={`session${immersive ? ' immersive' : ''}${guarded ? ' protected' : ''}`}>
       <header className="bar">
         <button className="icon-btn" onClick={onLeave} aria-label="Leave session" title="Leave session"><Icon name="back" /></button>
         <div className="title">
-          <b>{session.title}</b>
+          <b>{session.title}{guarded && <span className="pill guard" title="The host turned on a protected room: your name is watermarked on the page, the page hides when this window loses focus, and copy and print are blocked. This discourages copying; it cannot stop screenshots.">Protected</span>}</b>
           <small>
             <span>{online.length || 1} reading</span>
             <span>Code <code>{session.code}</code></span>
@@ -158,6 +161,7 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
 
       <div className={`main ${panelOpen ? '' : 'panel-collapsed'}`}>
         <section className="stage">
+          {guarded && <Watermark who={people.get(me)?.label ?? 'Reader'} code={session.code} />}
           {immersive && (
             <>
               <button className="immersive-exit" onClick={toggleImmersive} aria-label="Show controls" title="Show controls (F)"><Icon name="compress" size={18} /></button>
@@ -237,12 +241,20 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
                 ))}
               </ul>
               {live.role === 'host' && <InvitePanel base={live.invite} invites={live.invites} people={people} onNew={live.newInvite} onRevoke={live.revokeInvites} />}
+              {me === session.creatorId && (
+                <label className="check-row guard-switch">
+                  <input type="checkbox" checked={guarded} onChange={(e) => live.send({ t: 'protect.set', value: e.target.checked })} />
+                  <span><b>Protected room</b> <small>Puts each reader's name over the page, hides the page when a window loses focus, and blocks copy and print for everyone. It discourages copying; it cannot stop screenshots or a phone camera.</small></span>
+                </label>
+              )}
               {me === session.creatorId && <button className="danger" onClick={async () => { if (confirm('Delete this session and its file for everyone?')) { await live.deleteSession(); onLeave() } }}>Delete session for everyone</button>}
               {live.role === 'host' && <p className="hint">You are the host. Keep this tab open so others can join and read. The session is saved in this browser, so you can resume it later.</p>}
             </div>
           </div>
         </aside>
       </div>
+
+      {guarded && shielded && <div className="shield" role="status"><b>Hidden while this window is not in front</b><span>This is a protected room. Click here to continue reading.</span></div>}
 
       <nav className="tabs mobile-tabs" aria-label="Sections">
         <button className={!open ? 'on' : ''} onClick={() => setOpen(false)}><Icon name="book" /><span>Read</span></button>

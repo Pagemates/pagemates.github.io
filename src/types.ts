@@ -39,6 +39,8 @@ export interface SessionInfo {
   creatorId: string
   presenterId: string | null
   presenterLoc: Location | null
+  /** protected room: watermark, hide on focus loss, no copy or print (deters, cannot prevent, capture) */
+  protected?: boolean
 }
 
 /** What a reader reports each time the visible page changes. */
@@ -56,6 +58,8 @@ export interface ReaderProps {
   target: Target | null
   onPage: (p: PageInfo, byUser: boolean) => void
   onSelect: (loc: Location | null) => void
+  /** protected room: keep copy, cut, print and the context menu off inside the reader's own frame */
+  protect?: boolean
   /** a deliberate tap on the page itself (touch only): the app uses it to show or hide the controls */
   onTap?: () => void
 }

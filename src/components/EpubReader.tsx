@@ -8,15 +8,15 @@ import Icon from './Icon'
 const SIZES = [80, 90, 100, 110, 125, 140, 160, 185, 210] // text size, percent
 const readSize = () => { const n = Number(localStorage.getItem('readmesh.epubSize')); return SIZES.includes(n) ? n : 100 }
 
-export default function EpubReader({ data, theme, marks, colorOf, target, onPage, onSelect, onTap }: ReaderProps) {
+export default function EpubReader({ data, theme, marks, colorOf, target, onPage, onSelect, onTap, protect }: ReaderProps) {
   const host = useRef<HTMLDivElement>(null)
   const rend = useRef<Rendition | null>(null)
   const book = useRef<Book | null>(null)
   const byUser = useRef(true)
   const toc = useRef<Array<{ href: string; label: string }>>([])
   const drawn = useRef(new Map<string, string>()) // mark id -> cfiRange
-  const cb = useRef({ onPage, onSelect, onTap })
-  cb.current = { onPage, onSelect, onTap }
+  const cb = useRef({ onPage, onSelect, onTap, protect })
+  cb.current = { onPage, onSelect, onTap, protect }
   const [size, setSize] = useState(readSize) // text size is personal: it stays on this device
   const [err, setErr] = useState('')
   const [where, setWhere] = useState('')
@@ -32,6 +32,13 @@ export default function EpubReader({ data, theme, marks, colorOf, target, onPage
     const applyColors = () => { const c = EPUB_COLORS[themeRef.current]; r.themes.override('color', c.fg); r.themes.override('background', c.bg) }
     applyColors()
     r.themes.fontSize(`${readSize()}%`)
+    r.hooks.content.register((c: { document: Document }) => {
+      if (!cb.current.protect) return
+      // protected room: the book lives in its own frame, so copy, print and the context menu are blocked there too
+      const stop = (e: Event) => { e.preventDefault(); (e as ClipboardEvent).clipboardData?.setData('text/plain', '') }
+      for (const ev of ['copy', 'cut', 'contextmenu', 'dragstart']) c.document.addEventListener(ev, stop)
+      c.document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && ['p', 's', 'c', 'x'].includes(e.key.toLowerCase())) e.preventDefault() })
+    })
     r.hooks.content.register(applyColors) // pages loaded later (next chapter) get the colors too
     r.display().catch((e: Error) => !dead && setErr(e.message))
 

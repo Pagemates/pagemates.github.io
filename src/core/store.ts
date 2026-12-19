@@ -20,13 +20,14 @@ export interface HostSession extends SessionInfo {
 export const newCode = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => CODE_CHARS[b % CODE_CHARS.length]).join('')
 
-export function createSession(a: { title: string; docName: string; docType: 'pdf' | 'epub' | 'audio'; creator: { id: string; name: string } }, code = newCode()): HostSession {
+export function createSession(a: { title: string; docName: string; docType: 'pdf' | 'epub' | 'audio'; creator: { id: string; name: string }; protected?: boolean }, code = newCode()): HostSession {
   const s: HostSession = {
     code, title: a.title, docName: a.docName, docType: a.docType,
     createdAt: Date.now(), lastActive: Date.now(),
     creatorId: a.creator.id,
     presenterId: null, // nobody presents until someone chooses to
     presenterLoc: null,
+    protected: !!a.protected,
     participants: {}, positions: {}, marks: [],
   }
   addParticipant(s, a.creator)

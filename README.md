@@ -46,3 +46,6 @@ Both sides do not need it, but it helps most when every participant has it, so p
 
 ## Invite links
 An invite link is `CODE~hostKey~ticket`. The host key lets guests verify the host (Trystero roles); the ticket is a random 143-bit secret that the **host's browser** checks before sending anything to a new person. Tickets default to one person and 24 hours, can allow up to 25 people and expire after 15 minutes to 7 days, and can be cancelled. People already in a session can reconnect without a ticket. The room name never contains the ticket. Rules live in `src/core/tickets.ts` (with tests); enforcement is in `src/net/room.ts`.
+
+## Protected rooms
+The host can mark a room *protected* (at creation or later, in the People tab). Each reader's browser then shows a per-reader watermark (name, room code, date), hides the page while the window is not in front, and blocks copy, cut, print, save and the context menu (also inside the EPUB frame). Text selection still works so highlights do. These are **deterrents**: a browser cannot detect or stop screenshots, recording or a camera, and every guest holds the full file. Code: `src/components/ProtectedRoom.tsx`; the host-only switch is the `protect.set` rule in `src/core/hub.ts`.

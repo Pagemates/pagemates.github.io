@@ -44,3 +44,21 @@ describe('audio locations', () => {
     expect(JSON.stringify(out)).not.toContain('junk')
   })
 })
+
+describe('protected room', () => {
+  const mkp = (p = false) => createSession({ title: 't', docName: 'a.pdf', docType: 'pdf', creator: { id: 'host', name: 'H' }, protected: p })
+  it('is off unless asked for, and is part of the snapshot', async () => {
+    const { snapshot } = await import('./hub')
+    expect(mkp().protected).toBe(false)
+    expect((snapshot(mkp(true), 'host', []) as any).session.protected).toBe(true)
+  })
+  it('only the host can switch it, for everyone', () => {
+    const s = mkp()
+    expect(() => handle(s, 'guest', { t: 'protect.set', value: true })).toThrow(/only the host/)
+    const out = handle(s, 'host', { t: 'protect.set', value: true })
+    expect(s.protected).toBe(true)
+    expect(out[0].msg).toEqual({ t: 'protect', value: true })
+    handle(s, 'host', { t: 'protect.set', value: false })
+    expect(s.protected).toBe(false)
+  })
+})
