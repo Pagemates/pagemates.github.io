@@ -3,6 +3,7 @@ import { loadHosted, forgetSession } from './api'
 import { pid, getName } from './identity'
 import { connectGuest, connectHost, type Conn } from './net/room'
 import { parseInvite } from './core/invite'
+import type { TicketInfo } from './core/tickets'
 import type { Msg } from './core/hub'
 import type { Location, Mark, Participant, PositionMeta, SessionInfo } from './types'
 
@@ -21,6 +22,10 @@ export interface LiveSession {
   /** shareable token, e.g. ABC234~hostId (empty until known) */
   invite: string
   deleteSession: () => Promise<void>
+  /** host only: invite tickets with their status (never sent to guests) */
+  invites: TicketInfo[]
+  newInvite: (o: { ttlMs: number; max: number }) => string | null
+  revokeInvites: () => void
 }
 
 /**
@@ -38,6 +43,7 @@ export function useSession(token: string): LiveSession {
   const [marks, setMarks] = useState<Mark[]>([])
   const [positions, setPositions] = useState<Record<string, PositionMeta>>({})
   const [invite, setInvite] = useState('')
+  const [invites, setInvites] = useState<TicketInfo[]>([])
   const conn = useRef<Conn | null>(null)
   const code = parseInvite(token)?.code ?? token
 
@@ -56,6 +62,8 @@ export function useSession(token: string): LiveSession {
           if (x.op === 'delete') setMarks((p) => p.filter((y) => !x.ids.includes(y.id)))
           else setMarks((p) => (p.some((y) => y.id === x.mark.id) ? p.map((y) => (y.id === x.mark.id ? x.mark : y)) : [...p, x.mark]))
           break
+        case 'invites': setInvites(x.list); break
+        case 'denied': setError(x.message); setStatus('closed'); break
         case 'deleted': setError('This session was deleted by its host.'); setStatus('closed'); break
         case 'error': setError(x.message); window.setTimeout(() => setError(''), 4000); break
       }
@@ -83,5 +91,7 @@ export function useSession(token: string): LiveSession {
     conn.current?.send({ t: 'session.delete' })
     await forgetSession(code)
   }, [code])
-  return { status, note, error, role, session, participants, online, marks, positions, send, getDoc, invite, deleteSession }
+  const newInvite = useCallback((o: { ttlMs: number; max: number }) => conn.current?.createInvite?.(o) ?? null, [])
+  const revokeInvites = useCallback(() => conn.current?.revokeInvites?.(), [])
+  return { invites, newInvite, revokeInvites, status, note, error, role, session, participants, online, marks, positions, send, getDoc, invite, deleteSession }
 }

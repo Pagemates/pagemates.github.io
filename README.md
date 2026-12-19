@@ -43,3 +43,6 @@ Both sides do not need it, but it helps most when every participant has it, so p
 - Ollama must be started with `OLLAMA_ORIGINS="*"` so the page may call it. Pages is HTTPS; browsers allow `http://localhost` from it, but Safari may block it.
 - Call uses a Jitsi host (Settings > Call server). Public meet.jit.si may ask for a login; use your own host.
 - No accounts. Identity is per browser.
+
+## Invite links
+An invite link is `CODE~hostKey~ticket`. The host key lets guests verify the host (Trystero roles); the ticket is a random 143-bit secret that the **host's browser** checks before sending anything to a new person. Tickets default to one person and 24 hours, can allow up to 25 people and expire after 15 minutes to 7 days, and can be cancelled. People already in a session can reconnect without a ticket. The room name never contains the ticket. Rules live in `src/core/tickets.ts` (with tests); enforcement is in `src/net/room.ts`.

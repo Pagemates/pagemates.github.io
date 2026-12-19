@@ -374,6 +374,9 @@ blockquote.sel { display: block; padding: 8px 12px; border-left: 3px solid var(-
 .explain { max-width: 62ch; color: var(--ink-2); }
 .explain a { color: var(--accent); }
 .hero-copy > p > a { color: var(--accent); }
+.invite-new { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.invite-new label { display: grid; gap: 4px; font-size: 13.5px; color: var(--muted); }
+.invite .row { flex-wrap: wrap; }
 .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 6px; }
 .hero-copy .field { margin-top: 18px; }
 .home-foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); }

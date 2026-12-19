@@ -1,6 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { sameLoc } from '../api'
-import { inviteLink } from '../core/invite'
 import { getCallHost, getName, pid } from '../identity'
 import { useSession } from '../useSession'
 import { THEME_ICON, THEME_LABEL, useTheme } from '../theme'
@@ -9,6 +8,7 @@ import MarksPanel from './MarksPanel'
 import AssistantPanel from './AssistantPanel'
 import ReviewPanel from './ReviewPanel'
 import ReadingRail from './ReadingRail'
+import InvitePanel from './InvitePanel'
 import Icon from './Icon'
 
 const PdfReader = lazy(() => import('./PdfReader'))
@@ -40,7 +40,6 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
   const [unseen, setUnseen] = useState(0)
   const setPanel = useCallback((v: boolean) => { localStorage.setItem('readmesh.panel', v ? '1' : '0'); setPanelOpen(v); if (v) setUnseen(0) }, [])
   const nonce = useRef(0)
-  const [copied, setCopied] = useState(false)
   // Reading mode: controls step aside so the document gets the whole screen. Tap the page (touch) or press F.
   const [immersive, setImmersive] = useState(() => localStorage.getItem('readmesh.immersive') === '1') // remembered per device
   const [hint, setHint] = useState(false)
@@ -237,16 +236,7 @@ export default function SessionView({ code, onLeave, onSettings }: { code: strin
                   </li>
                 ))}
               </ul>
-              {live.role === 'host' && (
-                <div className="invite">
-                  <h3>Invite someone</h3>
-                  <p className="hint">The link carries your key, so guests can check it is really you hosting.</p>
-                  {live.invite
-                    ? <div className="row"><input readOnly value={inviteLink(live.invite)} onFocus={(e) => e.target.select()} aria-label="Invite link" />
-                        <button onClick={() => { navigator.clipboard?.writeText(inviteLink(live.invite)); setCopied(true); setTimeout(() => setCopied(false), 1800) }}><Icon name={copied ? 'check' : 'copy'} size={18} />{copied ? 'Copied' : 'Copy link'}</button></div>
-                    : <p className="hint">Preparing your link…</p>}
-                </div>
-              )}
+              {live.role === 'host' && <InvitePanel base={live.invite} invites={live.invites} people={people} onNew={live.newInvite} onRevoke={live.revokeInvites} />}
               {me === session.creatorId && <button className="danger" onClick={async () => { if (confirm('Delete this session and its file for everyone?')) { await live.deleteSession(); onLeave() } }}>Delete session for everyone</button>}
               {live.role === 'host' && <p className="hint">You are the host. Keep this tab open so others can join and read. The session is saved in this browser, so you can resume it later.</p>}
             </div>

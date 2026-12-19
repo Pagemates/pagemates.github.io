@@ -33,6 +33,7 @@ export const PAGES = [
 <li><b>Annotations:</b> bookmarks, highlights (PDF and EPUB), and remarks with replies, shared or private, plus a review list. <a href="/annotations/">Annotations</a></li>
 <li><b>AI Assistant (optional):</b> summaries and explanations of the PDF or EPUB page you are on, using your own provider. <a href="/ai-reading-assistant/">AI reading</a></li>
 <li><b>Voice and video call</b> in the room, through Jitsi.</li>
+<li><b>Controlled invites:</b> every invite link is a one-time secret. By default it works for one person and expires after 24 hours, and the host can change both, or cancel open links.</li>
 <li><b>Verified hosts:</b> invite links carry the host's key so guests join the real host.</li>
 </ul>
 <h2>Not available yet</h2>
@@ -109,7 +110,7 @@ export const PAGES = [
 <h2>Talk it through</h2>
 <p>Use <a href="/annotations/">annotations</a> in the margin, or open the in-room voice and video call (Jitsi) to discuss out loud.</p>
 <h2>You own the room</h2>
-<p>The invite link carries the host's cryptographic key, so guests can tell they are joining the real host. The room lives in the host's browser. When the host closes the tab the room ends, and the host can reopen it later.</p>`,
+<p>The invite link carries the host's cryptographic key, so guests can tell they are joining the real host. It also holds a one-time ticket: the host's browser lets in only people with a valid ticket, so a link that is forwarded after it has been used or has expired does not work. The room lives in the host's browser. When the host closes the tab the room ends, and the host can reopen it later.</p>`,
     related: ['synchronized-listening', 'book-clubs', 'study-groups'],
   },
   {
@@ -199,7 +200,7 @@ export const PAGES = [
     h1: 'How ReadMesh works', lead: 'A reading room that lives in your browser, with no server in the middle.', image: 'home',
     imageAlt: 'The ReadMesh home page where a session is started',
     body: `<h2>1. Open a document</h2><p>Choose a PDF, EPUB or audio file and start a Reading Room. Your browser becomes the room: it keeps the file, the marks and the list of readers.</p>
-<h2>2. Share the invite link</h2><p>The link carries your browser's cryptographic key, so guests only join your real room and not an impostor's.</p>
+<h2>2. Share the invite link</h2><p>The link carries your browser's cryptographic key, so guests only join your real room and not an impostor's. It also carries a one-time ticket. By default the link works for one person and expires after 24 hours. You can allow a few more people, shorten the time, or cancel open links at any moment.</p>
 <h2>3. Read or listen at the same moment</h2><p>Guests receive the file straight from your browser over an encrypted WebRTC peer-to-peer connection, then read at their own pace, follow, or let the host present.</p>
 <h2>4. Mark and discuss</h2><p>Add bookmarks, highlights and remarks. Share them with the room or keep them private.</p>
 <h2>How peers find each other</h2>
@@ -271,6 +272,7 @@ export const PAGES = [
       ['Does the AI Assistant work on audiobooks?', 'Not yet. It needs text, and ReadMesh does not create transcripts yet. It works on PDFs and EPUBs.'],
       ['What happens when the host closes the tab?', 'The room ends, because the host\'s browser is the room. Guests can rejoin when the host reopens the session.'],
       ['Can I use ReadMesh on my phone or tablet?', 'Yes. It supports pinch zoom, swipe or edge-tap page turns, a reading mode that hides the controls, and a touch-friendly audio player.'],
+      ['Can someone else reuse my invite link?', 'By default no. A link works for one person and expires after 24 hours. The host can allow up to 25 people, choose a shorter time, or cancel open links. People already in the session stay in.'],
       ['Is ReadMesh free?', 'Yes. It is free to use and open source.'],
       ['Is everything completely anonymous?', 'No. Public signaling relays and STUN servers can see connection details such as IP addresses, though never your documents or notes. The privacy page has the full picture.'],
       ['What does the AI Assistant send, and where?', 'Only after you set it up and press a button, it sends the text of the page you are on and your question to Anthropic (with your own key) or to Ollama on your own computer.'],

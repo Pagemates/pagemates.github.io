@@ -13,6 +13,8 @@ export interface HostSession extends SessionInfo {
   marks: Mark[]
   /** participant id -> verified Trystero user id; stops one guest posing as another. Never sent to clients. */
   bindings?: Record<string, string>
+  /** invite tickets (secrets in invite links) with expiry and use limits. Never sent to clients. */
+  invites?: Record<string, import('./tickets').Ticket>
 }
 
 export const newCode = () =>

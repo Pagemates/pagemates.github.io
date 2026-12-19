@@ -7,14 +7,20 @@ import { handle, presence, snapshot, toOne, type Msg, type Out } from '../core/h
 import { removeSession, saveSession } from './db'
 import { turnServers } from './ice'
 import { toArrayBuffer } from '../core/bytes'
+import { parseInvite, roomKey } from '../core/invite'
+import { admitGuest, createTicket, DENIAL_TEXT, listTickets, revokeTickets } from '../core/tickets'
 
 const APP_ID = 'readmesh.app'
 const HELLO_RETRY_MS = 3000
 
 export interface Conn {
   role: 'host' | 'guest'
-  /** token others use to join and verify this host: "CODE~hostUserId" */
+  /** token that identifies this host: "CODE~hostUserId". A guest's link adds "~ticket". */
   invite: Promise<string>
+  /** host only: make a new invite ticket (the secret part of a link) */
+  createInvite?: (o: { ttlMs: number; max: number }) => string
+  /** host only: cancel every open invite link; people already in stay */
+  revokeInvites?: () => void
   send: (msg: Msg) => void
   getDoc: () => Promise<ArrayBuffer>
   close: () => void
@@ -41,6 +47,8 @@ export function connectHost(s: HostSession, doc: ArrayBuffer, me: string, ev: Co
   let saveTimer: ReturnType<typeof setTimeout> | undefined
   let gone = false
 
+  /** The host's screen learns about invite tickets; they are never sent to guests. */
+  const emitInvites = () => ev.onMsg({ t: 'invites', list: listTickets(s) })
   const persist = () => {
     clearTimeout(saveTimer)
     if (gone) return
@@ -68,11 +76,15 @@ export function connectHost(s: HostSession, doc: ArrayBuffer, me: string, ev: Co
       // A participant id belongs to the first verified identity that used it.
       const bound = (s.bindings ||= {})[w.pid]
       if (bound && bound !== userId) { down.send({ t: 'error', message: 'name already taken by another device' }, { target: peerId }).catch(() => {}); return }
+      // Only people already in the session, or holders of a valid invite ticket, get in.
+      const adm = admitGuest(s, w.pid, w.msg.ticket)
+      if (!adm.ok) { down.send({ t: 'denied', reason: adm.reason, message: DENIAL_TEXT[adm.reason] }, { target: peerId }).catch(() => {}); return }
       if (!bound) s.bindings[w.pid] = userId
       for (const [other, pid] of peers) if (pid === w.pid && other !== peerId) peers.delete(other) // reconnect from a new peer
       peers.set(peerId, w.pid)
       addParticipant(s, { id: w.pid, name: w.name ?? '' })
       deliver([toOne(w.pid, snapshot(s, w.pid, online())), presence(s, online())])
+      emitInvites()
       persist()
       return
     }
@@ -87,18 +99,24 @@ export function connectHost(s: HostSession, doc: ArrayBuffer, me: string, ev: Co
 
   ev.onStatus('open')
   ev.onMsg(structuredClone(snapshot(s, me, online())))
+  emitInvites()
   return {
     role: 'host',
     invite,
+    createInvite: (o) => { const t = createTicket(s, o); emitInvites(); persist(); return t },
+    revokeInvites: () => { revokeTickets(s); emitInvites(); persist() },
     send: (msg) => run(me, msg),
     getDoc: async () => doc,
     close: () => { clearTimeout(saveTimer); if (!gone) saveSession({ code: s.code, state: s, doc }).catch(() => {}); void room.leave() },
   }
 }
 
-/** `token` is "CODE~hostUserId": the room is scoped to that host, so only they hold the admin role. */
+/** `token` is "CODE~hostUserId~ticket": the room is scoped to the host (so only they hold the admin role); the ticket is shown to the host to be let in. */
 export function connectGuest(token: string, me: string, name: string, ev: ConnEvents): Conn {
-  const room = joinRoom({ appId: APP_ID, turnConfig: turnServers(), use: [roles()] }, `pm-${token}`)
+  const inv = parseInvite(token)
+  if (!inv?.hostId) throw new Error('This link has no host key. Ask the host for the full invite link.')
+  const ticket = inv.ticket
+  const room = joinRoom({ appId: APP_ID, turnConfig: turnServers(), use: [roles()] }, `pm-${roomKey(inv)}`)
   const up = room.makeAction<Wire>('up')
   const down = room.makeAction<Msg>('down', { roles: 'admin' })
   const docIn = room.makeAction<ArrayBuffer>('doc', { roles: 'admin' })
@@ -107,10 +125,10 @@ export function connectGuest(token: string, me: string, name: string, ev: ConnEv
   let cached: ArrayBuffer | null = null
   let closed = false
 
-  const hello = () => { if (!hostPeer && !closed) { up.send({ pid: me, name, msg: { t: 'hello' } }).catch(() => {}); setTimeout(hello, HELLO_RETRY_MS) } }
+  const hello = () => { if (!hostPeer && !closed) { up.send({ pid: me, name, msg: { t: 'hello', ticket } }).catch(() => {}); setTimeout(hello, HELLO_RETRY_MS) } }
   ev.onStatus('connecting', 'Looking for the host…')
   hello()
-  room.onPeerJoin(() => { if (!hostPeer) up.send({ pid: me, name, msg: { t: 'hello' } }).catch(() => {}) })
+  room.onPeerJoin(() => { if (!hostPeer && !closed) up.send({ pid: me, name, msg: { t: 'hello', ticket } }).catch(() => {}) })
   room.onPeerLeave(({ peerId }) => {
     if (peerId !== hostPeer) return
     hostPeer = null
@@ -119,6 +137,7 @@ export function connectGuest(token: string, me: string, name: string, ev: ConnEv
   })
   down.onMessage((m, { peerId }) => {
     if (!m || typeof m.t !== 'string') return
+    if (m.t === 'denied') { closed = true; ev.onMsg(m); return } // only the host can send on this channel, so this is the real host refusing the link
     if (m.t === 'state') {
       if (hostPeer !== peerId) { hostPeer = peerId; ev.onStatus('open') }
     } else if (peerId !== hostPeer) return // ignore anyone who has not introduced themselves as host

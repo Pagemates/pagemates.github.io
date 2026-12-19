@@ -4,7 +4,7 @@ import Home from './components/Home'
 import SessionView from './components/SessionView'
 import SettingsDialog from './components/SettingsDialog'
 
-const codeFromHash = () => location.hash.match(/^#\/s\/([A-Za-z0-9]{6}(?:~[A-Za-z0-9]{22})?)$/)?.[1] ?? null
+const codeFromHash = () => location.hash.match(/^#\/s\/([A-Za-z0-9]{6}(?:~[A-Za-z0-9]{22}(?:~[A-Za-z0-9]{24})?)?)$/)?.[1] ?? null
 
 export default function App() {
   const [code, setCode] = useState<string | null>(null)
