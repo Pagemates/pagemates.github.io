@@ -8,7 +8,7 @@
         "https://readmesh.github.io/faq/"
       ],
       "numberOfRuns": 2,
-      "settings": { "preset": "mobile", "chromeFlags": "--no-sandbox" }
+      "settings": { "chromeFlags": "--no-sandbox" }
     },
     "assert": {
       "assertions": {
