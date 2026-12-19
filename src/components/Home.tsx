@@ -45,8 +45,8 @@ export default function Home({ onEnter, onSettings, invite = '' }: { onEnter: (c
               <button className="primary" disabled={busy} onClick={() => go(() => joinSession(invite, name))}>Join session</button>
             </div>
           )}
-          <h1>Read the same page, together.</h1>
-          <p className="lead">Open a PDF or EPUB, share a link, and read at the same moment. Mark what matters, reply in the margin, and ask the Assistant when a passage is hard. Nothing is uploaded to a server: the file goes straight from your browser to theirs.</p>
+          <h1>Read PDFs and EPUBs together, online.</h1>
+          <p className="lead">Read the same page, together. Open a PDF or EPUB, share a link, and read at the same moment. Mark what matters, reply in the margin, and ask the Assistant when a passage is hard. Nothing is uploaded to a server: the file goes straight from your browser to theirs.</p>
           {!invite && <label className="field">Your name
             <input value={name} onChange={(e) => setN(e.target.value)} placeholder="How should others see you?" autoComplete="nickname" />
           </label>}
@@ -78,6 +78,22 @@ export default function Home({ onEnter, onSettings, invite = '' }: { onEnter: (c
       </section>
 
       {err && <p className="error banner" role="alert">{err}</p>}
+
+      <section className="explore" aria-labelledby="ways">
+        <h2 id="ways">Ways to read together</h2>
+        <ul className="ways">
+          <li><a href="/read-pdf-together/"><b>Read a PDF together</b><span>One link puts everyone on the same page, with zoom and reading mode for any screen.</span></a></li>
+          <li><a href="/online-book-club/"><b>Run a book club</b><span>Same chapter, same moment, with margin notes the whole group sees.</span></a></li>
+          <li><a href="/review-documents-together/"><b>Review documents</b><span>Go through a contract or paper with your team without uploading it anywhere.</span></a></li>
+          <li><a href="/teach-a-group/"><b>Teach a group</b><span>Present to bring a whole room to the paragraph you are explaining.</span></a></li>
+        </ul>
+        <h2>Private by design</h2>
+        <p className="explain">ReadMesh has no accounts and no analytics, and no ReadMesh server stores your files, notes or reading. Your browser is the room: the document travels directly to your readers over an encrypted peer-to-peer connection. Connection helpers can see network details such as IP addresses, never your documents. <a href="/privacy/">Read exactly what is and is not private</a>.</p>
+      </section>
+
+      <footer className="home-foot">
+        <nav aria-label="Learn more"><a href="/how-it-works/">How it works</a><a href="/privacy/">Privacy</a><a href="/faq/">FAQ</a><a href="https://github.com/ReadMesh/readmesh.github.io" rel="noopener">Source code</a></nav>
+      </footer>
 
       {mine.length > 0 && (
         <section className="mine">

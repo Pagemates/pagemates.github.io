@@ -10,6 +10,16 @@ Important limits: the host's browser is the room, so the host must keep the tab 
 
 - [Open the app](https://readmesh.github.io/): start a session with a PDF or EPUB, or join one with an invite link.
 
+## Guides
+
+- [How ReadMesh works](https://readmesh.github.io/how-it-works/): peer-to-peer reading rooms explained.
+- [Read a PDF together online](https://readmesh.github.io/read-pdf-together/)
+- [Run an online book club](https://readmesh.github.io/online-book-club/)
+- [Review a document together, privately](https://readmesh.github.io/review-documents-together/)
+- [Teach a group from one shared page](https://readmesh.github.io/teach-a-group/)
+- [Privacy: what is and is not private](https://readmesh.github.io/privacy/)
+- [FAQ](https://readmesh.github.io/faq/)
+
 ## Features
 
 - Reading modes: read at your own pace, follow another reader, or let the host present to the whole room.
